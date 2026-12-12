@@ -1,14 +1,324 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="TaskJobs Admin Console — Platform metrics, profit accounting, moderation, disputes, and payouts." />
+  <title>Admin Console — TaskJobs (Chhota Kaam - Pakka Paisa)</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
+<body data-page="admin">
+  <!-- Top Navigation -->
+  <header class="topbar" role="banner">
+    <div class="container topbar__inner">
+      <a href="index.html" class="brand" aria-label="TaskJobs Home">
+        <span class="brand__badge" aria-hidden="true">TJ</span>
+        <span class="brand__text">
+          <strong class="brand__name">TaskJobs Admin</strong>
+          <small class="brand__tagline">Chhota Kaam - Pakka Paisa</small>
+        </span>
+      </a>
 
-<body>
-  
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Tasks</a>
+        <a href="wallet.html" class="nav-link">Wallet</a>
+        <a href="admin.html" class="nav-link is-active">Admin</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="btn btn--ghost btn--sm anim-pop" id="adminRefreshBtn">Refresh</button>
+        <button type="button" class="btn btn--primary btn--sm anim-pop" id="adminLoginOpenBtn">Sign In</button>
+        <button type="button" class="btn btn--ghost btn--xs anim-pop is-hidden" id="adminLogoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="alert-banner is-hidden" id="globalBanner" role="status" aria-live="polite">
+      <span class="alert-banner__text" id="globalBannerText"></span>
+      <button type="button" class="btn btn--secondary btn--xs anim-pop is-hidden" id="retryConnectionBtn">Retry</button>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- Access Guard State -->
+    <section class="card card--danger anim-slide-up" id="adminAccessDeniedCard">
+      <h2>Admin Authorization Required</h2>
+      <p>Only backend-verified administrator accounts can access TaskJobs admin operations and financial ledgers.</p>
+      <div class="modal__footer-actions">
+        <button type="button" class="btn btn--primary anim-pop" id="guardSignInBtn">Sign In as Admin</button>
+        <a href="index.html" class="btn btn--ghost anim-pop">Back to Tasks</a>
+      </div>
+    </section>
+
+    <!-- Protected Admin Console -->
+    <div id="adminConsoleBody" class="is-hidden">
+      <section class="page-header anim-slide-up">
+        <div>
+          <h1>Platform Overview &amp; Profit Accounting</h1>
+          <p class="text-muted">Server-verified counters, fee revenue (2% topup, 10% cancellation, 20% withdrawal), and moderation controls.</p>
+        </div>
+      </section>
+
+      <!-- Platform & Profit Metrics -->
+      <section class="stats-grid stats-grid--dense" aria-label="Admin Metrics">
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Total Users</span>
+          <strong class="stat-card__value" id="admTotalUsers">0</strong>
+          <small class="stat-card__hint" id="admActiveBlockedHint">Active: 0 | Blocked: 0</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Active / Completed Tasks</span>
+          <strong class="stat-card__value" id="admTasksSummary">0 / 0</strong>
+          <small class="stat-card__hint">Live &amp; finished tasks</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Pending / Disputed Proofs</span>
+          <strong class="stat-card__value" id="admSubmissionsSummary">0 / 0</strong>
+          <small class="stat-card__hint">Awaiting review or ruling</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Pending Withdrawals</span>
+          <strong class="stat-card__value" id="admPendingWithdrawals">0</strong>
+          <small class="stat-card__hint">Awaiting payout confirmation</small>
+        </article>
+
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Topup Fees (2%)</span>
+          <strong class="stat-card__value" id="admTopupFees">0</strong>
+          <small class="stat-card__hint">Diamonds earned</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Cancellation Fees (10%)</span>
+          <strong class="stat-card__value" id="admCancelFees">0</strong>
+          <small class="stat-card__hint">Diamonds earned</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Withdrawal Fees (20%)</span>
+          <strong class="stat-card__value" id="admWithdrawFees">0</strong>
+          <small class="stat-card__hint">Diamonds earned</small>
+        </article>
+        <article class="stat-card stat-card--highlight wallet-float anim-float">
+          <span class="stat-card__label">Total Platform Profit</span>
+          <strong class="stat-card__value" id="admTotalProfit">0</strong>
+          <small class="stat-card__hint">Combined fee revenue</small>
+        </article>
+      </section>
+
+      <!-- Admin Section Tabs -->
+      <div class="tab-bar tab-bar--wrap" role="tablist" aria-label="Admin Operations">
+        <button type="button" class="tab-btn is-active anim-pop" data-admintab="withdrawals">Withdrawals &amp; Topups</button>
+        <button type="button" class="tab-btn anim-pop" data-admintab="disputes">Disputes</button>
+        <button type="button" class="tab-btn anim-pop" data-admintab="users">Users</button>
+        <button type="button" class="tab-btn anim-pop" data-admintab="tasks">Tasks Moderation</button>
+        <button type="button" class="tab-btn anim-pop" data-admintab="logs">Transactions &amp; Audit</button>
+      </div>
+
+      <!-- Tab 1: Withdrawals & Topups -->
+      <section class="section-block" id="adminTabWithdrawals">
+        <h2>Pending Topup Requests</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Gross</th>
+                <th>Fee (2%)</th>
+                <th>Net Credit (98%)</th>
+                <th>Channel / Ref</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminTopupsBody"></tbody>
+          </table>
+        </div>
+
+        <h2 class="mt-lg">Withdrawal Requests</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Method</th>
+                <th>Number</th>
+                <th>Amount</th>
+                <th>Fee (20%)</th>
+                <th>Net Payout</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminWithdrawalsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 2: Disputes -->
+      <section class="section-block is-hidden" id="adminTabDisputes">
+        <h2>Disputed &amp; Rejected Submissions</h2>
+        <div id="adminDisputesList" class="stack-list"></div>
+      </section>
+
+      <!-- Tab 3: Users -->
+      <section class="section-block is-hidden" id="adminTabUsers">
+        <h2>User Accounts</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email / Phone</th>
+                <th>Available</th>
+                <th>Held</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 4: Tasks Moderation -->
+      <section class="section-block is-hidden" id="adminTabTasks">
+        <h2>Task Moderation</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Poster</th>
+                <th>Reward</th>
+                <th>Workers</th>
+                <th>Status</th>
+                <th>Moderation</th>
+              </tr>
+            </thead>
+            <tbody id="adminTasksBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 5: Transactions & Audit Logs -->
+      <section class="section-block is-hidden" id="adminTabLogs">
+        <h2>Financial Transaction Logs</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>User ID</th>
+                <th>Amount</th>
+                <th>Task ID</th>
+                <th>Description</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="adminTxBody"></tbody>
+          </table>
+        </div>
+
+        <h2 class="mt-lg">Admin Audit Logs</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Admin UID</th>
+                <th>Target</th>
+                <th>Details</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="adminAuditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <a href="index.html" class="bottom-nav__item">
+      <span aria-hidden="true">📋</span>
+      <span>Tasks</span>
+    </a>
+    <a href="wallet.html" class="bottom-nav__item">
+      <span aria-hidden="true">💎</span>
+      <span>Wallet</span>
+    </a>
+    <a href="admin.html" class="bottom-nav__item is-active">
+      <span aria-hidden="true">🛡️</span>
+      <span>Admin</span>
+    </a>
+  </nav>
+
+  <!-- Admin Sign-In Modal -->
+  <div class="modal is-hidden" id="adminAuthModal" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+    <div class="modal__backdrop" data-close-modal="adminAuthModal"></div>
+    <div class="modal__dialog anim-slide-up">
+      <div class="modal__header">
+        <h2 id="adminAuthTitle">Admin Sign In</h2>
+        <button type="button" class="icon-btn" data-close-modal="adminAuthModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal__body">
+        <form id="adminLoginForm" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="adminEmailInput">Admin Email</label>
+            <input type="email" id="adminEmailInput" class="input" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="adminPasswordInput">Password</label>
+            <input type="password" id="adminPasswordInput" class="input" required autocomplete="current-password" />
+          </div>
+          <div class="form-error is-hidden" id="adminLoginError"></div>
+          <button type="submit" class="btn btn--primary btn--block anim-pop">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Size Image Preview Modal -->
+  <div class="modal is-hidden" id="imagePreviewModal" role="dialog" aria-modal="true" aria-labelledby="imagePreviewTitle">
+    <div class="modal__backdrop" data-close-modal="imagePreviewModal"></div>
+    <div class="modal__dialog modal__dialog--xl anim-slide-up">
+      <div class="modal__header">
+        <h2 id="imagePreviewTitle">Screenshot Preview</h2>
+        <button type="button" class="icon-btn" data-close-modal="imagePreviewModal" aria-label="Close preview">✕</button>
+      </div>
+      <div class="modal__body image-preview-body">
+        <img id="fullSizePreviewImg" src="" alt="Full size proof screenshot" class="full-preview-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal is-hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal__backdrop" data-close-modal="confirmModal"></div>
+    <div class="modal__dialog modal__dialog--sm anim-slide-up">
+      <div class="modal__header">
+        <h2 id="confirmModalTitle">Confirm Admin Action</h2>
+        <button type="button" class="icon-btn" data-close-modal="confirmModal" aria-label="Cancel">✕</button>
+      </div>
+      <div class="modal__body">
+        <p id="confirmModalMessage">Are you sure?</p>
+        <div class="form-group is-hidden" id="confirmNoteGroup">
+          <label for="confirmNoteInput">Reference / Decision Note</label>
+          <input type="text" id="confirmNoteInput" class="input" placeholder="e.g., JazzCash payout ref #12345 or ruling note" />
+        </div>
+        <div class="modal__footer-actions">
+          <button type="button" class="btn btn--ghost anim-pop" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn--primary anim-pop" id="confirmProceedBtn">Proceed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/admin.js"></script>
 </body>
-
 </html>
