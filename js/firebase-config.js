@@ -37,7 +37,7 @@ export const FIREBASE_CONFIG = {
   projectId: "easyreferral-b8f14",
   storageBucket: "easyreferral-b8f14.firebasestorage.app",
   messagingSenderId: "1072648638138",
-  appId: "YOUR_FIREBASE_APP_ID"
+  appId: "1:1072648638138:web:deb38ddcf388d4c00bfc83"
 };
 
 function hasPlaceholderConfig(cfg) {
