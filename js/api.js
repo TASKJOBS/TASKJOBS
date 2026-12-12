@@ -1,23 +1,24 @@
 /**
  * TaskJobs — Centralized API Client & Three-Server Failover System
- * Priority order:
- *   1. Netlify: https://taskjobs.netlify.app/.netlify/functions/api
- *   2. Vercel:  https://taskjobs.vercel.app/api
- *   3. Render:  https://taskjobs.onrender.com
+ * Active now:
+ *   1. Netlify: https://taskjobs-1.netlify.app/.netlify/functions/api
+ * Reserved for later:
+ *   2. Vercel:  ""
+ *   3. Render:  ""
  */
 
 import { getCurrentIdToken } from "./firebase-config.js";
 
 export const API_ENDPOINTS = Object.freeze({
   netlify: "https://taskjobs-1.netlify.app/.netlify/functions/api",
-  vercel: "https://taskjobs-1.netlify.app/.netlify/functions/api",
-  render: "https://taskjobs-1.netlify.app/.netlify/functions/api"
+  vercel: "", // Baad mein Vercel URL yahan add karen
+  render: ""  // Baad mein Render URL yahan add karen
 });
 
 export const API_FAILOVER_ORDER = Object.freeze([
   { name: "netlify", baseUrl: API_ENDPOINTS.netlify },
-  { name: "vercel", baseUrl: API_ENDPOINTS.vercel },
-  { name: "render", baseUrl: API_ENDPOINTS.render }
+  ...(API_ENDPOINTS.vercel ? [{ name: "vercel", baseUrl: API_ENDPOINTS.vercel }] : []),
+  ...(API_ENDPOINTS.render ? [{ name: "render", baseUrl: API_ENDPOINTS.render }] : [])
 ]);
 
 const DEFAULT_TIMEOUT_MS = 10000;
@@ -156,12 +157,11 @@ export class ApiClientError extends Error {
 
 function isTransportOrServerFailure(err, httpStatus) {
   if (typeof httpStatus === "number") {
-    // 502, 503, 504, 520-524 or any 5xx indicates upstream/server availability failure
     return httpStatus >= 500;
   }
   if (!err) return true;
   if (err.name === "AbortError" || err.name === "TimeoutError") return true;
-  if (err instanceof TypeError) return true; // fetch network failure / CORS / unreachable host
+  if (err instanceof TypeError) return true;
   const msg = String(err.message || "").toLowerCase();
   return (
     msg.includes("network") ||
@@ -197,7 +197,7 @@ async function parseJsonSafe(response) {
 }
 
 /**
- * Core request dispatcher with 3-server failover (Netlify -> Vercel -> Render).
+ * Core request dispatcher with configurable server failover list.
  * - Never treats 4xx business/validation/auth errors as server failures.
  * - Never blindly retries non-GET mutations across or within servers.
  * - Only retries safe GET requests when a server fails due to network/timeout/5xx.
@@ -219,7 +219,9 @@ export async function apiRequest(path, options = {}) {
   const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0
     ? options.timeoutMs
     : DEFAULT_TIMEOUT_MS;
-  const servers = options.customServers || API_FAILOVER_ORDER;
+  const servers = (options.customServers || API_FAILOVER_ORDER).filter(
+    (s) => s && s.baseUrl && String(s.baseUrl).trim() !== ""
+  );
   const isSafeRead = method === "GET";
 
   const headers = {
@@ -279,7 +281,6 @@ export async function apiRequest(path, options = {}) {
           return payload;
         }
 
-        // Server responded with HTTP error status
         if (isTransportOrServerFailure(null, response.status)) {
           lastTransportError = new ApiClientError(
             (payload && payload.message) || `Server ${server.name} returned HTTP ${response.status}`,
@@ -291,14 +292,12 @@ export async function apiRequest(path, options = {}) {
               details: payload
             }
           );
-          // Retry once on GET if attempts remain, otherwise failover to next server
           if (isSafeRead && attempt < maxAttemptsForServer) {
             continue;
           }
           break;
         }
 
-        // 4xx Business / Auth / Validation error: do NOT treat as server failure or failover
         emitFailoverState({
           failedAll: false,
           attemptedServers,
@@ -343,9 +342,8 @@ export async function apiRequest(path, options = {}) {
     }
   }
 
-  // All three servers (Netlify, Vercel, Render) failed
   const allFailedMsg =
-    "All three servers (Netlify, Vercel, Render) are currently unreachable. Please check your connection and tap Retry.";
+    "Server is currently unreachable. Please check your connection and tap Retry.";
 
   emitFailoverState({
     failedAll: true,
