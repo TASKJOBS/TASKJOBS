@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="TaskJobs — Chhota Kaam - Pakka Paisa. Mobile-first micro-task marketplace." />
+  <title>TaskJobs — Chhota Kaam - Pakka Paisa</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="home">
+  <!-- Top Navigation -->
+  <header class="topbar" role="banner">
+    <div class="container topbar__inner">
+      <a href="index.html" class="brand" aria-label="TaskJobs Home">
+        <span class="brand__badge" aria-hidden="true">TJ</span>
+        <span class="brand__text">
+          <strong class="brand__name">TaskJobs</strong>
+          <small class="brand__tagline">Chhota Kaam - Pakka Paisa</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link is-active" data-nav="home">Tasks</a>
+        <a href="#my-tasks-section" class="nav-link" data-nav="my-tasks" id="navMyTasksLink">My Tasks</a>
+        <a href="wallet.html" class="nav-link" data-nav="wallet">
+          Wallet <span class="badge-pill" id="headerDiamondCount">0 ♦</span>
+        </a>
+        <a href="admin.html" class="nav-link is-hidden" data-nav="admin" id="navAdminLink">Admin</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="btn btn--ghost btn--sm anim-pop" id="notifBellBtn" aria-label="Notifications">
+          <span>🔔</span>
+          <span class="notif-dot is-hidden" id="notifDot"></span>
+        </button>
+        <button type="button" class="btn btn--primary btn--sm anim-pop" id="openAuthModalBtn">
+          Sign In
+        </button>
+        <div class="user-chip is-hidden" id="userChip">
+          <span class="user-chip__name" id="headerUserName">User</span>
+          <button type="button" class="btn btn--ghost btn--xs anim-pop" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Alert / Failover Banner -->
+  <div class="container">
+    <div class="alert-banner is-hidden" id="globalBanner" role="status" aria-live="polite">
+      <span class="alert-banner__text" id="globalBannerText"></span>
+      <button type="button" class="btn btn--secondary btn--xs anim-pop is-hidden" id="retryConnectionBtn">
+        Retry
+      </button>
+    </div>
+
+    <!-- Blocked Account Notice -->
+    <section class="card card--danger anim-slide-up is-hidden" id="blockedAccountCard" aria-live="assertive">
+      <h2>Account Restricted</h2>
+      <p>Your TaskJobs account has been blocked by an administrator. You cannot create tasks, submit proof, or request financial actions while blocked.</p>
+      <p class="text-muted">If you believe this is a mistake, contact support with your account UID: <code id="blockedUidDisplay">—</code></p>
+    </section>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="container main-content" id="mainContent">
+    <!-- Hero & Quick Wallet Strip -->
+    <section class="hero-strip anim-slide-up">
+      <div class="hero-strip__copy">
+        <h1>TaskJobs</h1>
+        <p class="hero-strip__tagline">Chhota Kaam - Pakka Paisa</p>
+        <p class="text-muted">Complete verified micro-tasks with two screenshots or post tasks backed by atomic diamond escrow.</p>
+      </div>
+      <div class="hero-strip__cta">
+        <button type="button" class="btn btn--primary anim-pop" id="openCreateTaskBtn">
+          + Post a Task
+        </button>
+        <a href="wallet.html" class="btn btn--secondary anim-pop">
+          Open Wallet
+        </a>
+      </div>
+    </section>
+
+    <!-- Wallet & Accounting Snapshot (Internal Accounting Units) -->
+    <section class="stats-grid" aria-label="Account Summary">
+      <article class="stat-card wallet-float anim-float">
+        <span class="stat-card__label">Available Diamonds</span>
+        <strong class="stat-card__value" id="statAvailableDiamonds">0</strong>
+        <small class="stat-card__hint">Internal accounting unit</small>
+      </article>
+      <article class="stat-card anim-slide-up">
+        <span class="stat-card__label">Held in Escrow</span>
+        <strong class="stat-card__value" id="statHeldDiamonds">0</strong>
+        <small class="stat-card__hint">Reserved for active tasks/reviews</small>
+      </article>
+      <article class="stat-card anim-slide-up">
+        <span class="stat-card__label">Active Tasks</span>
+        <strong class="stat-card__value" id="statActiveTasks">0</strong>
+        <small class="stat-card__hint">Open for workers</small>
+      </article>
+      <article class="stat-card anim-slide-up">
+        <span class="stat-card__label">Unread Alerts</span>
+        <strong class="stat-card__value" id="statUnreadNotifs">0</strong>
+        <small class="stat-card__hint">Task &amp; wallet updates</small>
+      </article>
+    </section>
+
+    <!-- Marketplace Tasks Section -->
+    <section class="section-block" id="tasksSection" aria-labelledby="tasksHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="tasksHeading">Available Tasks</h2>
+          <p class="text-muted">Select a task to read instructions, view reference screenshots, and upload two proof screenshots.</p>
+        </div>
+        <div class="toolbar">
+          <label for="taskSearchInput" class="sr-only">Search tasks</label>
+          <input
+            type="search"
+            id="taskSearchInput"
+            class="input input--sm"
+            placeholder="Search tasks..."
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn--ghost btn--sm anim-pop" id="refreshTasksBtn">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="state-box" id="tasksLoadingState">
+        <div class="spinner anim-spin" aria-hidden="true"></div>
+        <p>Loading available tasks...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div class="state-box is-hidden" id="tasksEmptyState">
+        <p class="state-box__title">No active tasks right now</p>
+        <p class="text-muted">Check back shortly or create a new task if you need workers.</p>
+      </div>
+
+      <!-- Task Cards Container -->
+      <div class="cards-grid" id="tasksGrid"></div>
+    </section>
+
+    <!-- My Tasks & Poster Submissions Section -->
+    <section class="section-block" id="my-tasks-section" aria-labelledby="myTasksHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="myTasksHeading">My Tasks &amp; Submissions</h2>
+          <p class="text-muted">Track tasks you posted, review worker proofs, and monitor your own submissions.</p>
+        </div>
+        <div class="tab-bar" role="tablist" aria-label="My Tasks Views">
+          <button type="button" class="tab-btn is-active anim-pop" role="tab" aria-selected="true" data-mytab="posted">
+            Tasks I Posted
+          </button>
+          <button type="button" class="tab-btn anim-pop" role="tab" aria-selected="false" data-mytab="submitted">
+            My Submissions
+          </button>
+        </div>
+      </div>
+
+      <!-- Sign-in prompt when logged out -->
+      <div class="state-box" id="myTasksGuestState">
+        <p class="state-box__title">Sign in to view your tasks</p>
+        <p class="text-muted">Create tasks, review worker screenshots, or check your submission status.</p>
+        <button type="button" class="btn btn--primary btn--sm anim-pop" id="guestMyTasksAuthBtn">
+          Sign In / Register
+        </button>
+      </div>
+
+      <!-- Poster's Tasks Panel -->
+      <div id="postedTasksPanel" class="is-hidden">
+        <div class="state-box is-hidden" id="postedTasksEmpty">
+          <p class="state-box__title">You haven't posted any tasks yet</p>
+          <p class="text-muted">Click "+ Post a Task" to reserve diamonds and hire workers.</p>
+        </div>
+        <div class="cards-grid" id="postedTasksGrid"></div>
+      </div>
+
+      <!-- Worker's Submissions Panel -->
+      <div id="mySubmissionsPanel" class="is-hidden">
+        <div class="state-box is-hidden" id="mySubmissionsEmpty">
+          <p class="state-box__title">No submissions yet</p>
+          <p class="text-muted">Open an active task above and submit two screenshots with a note.</p>
+        </div>
+        <div class="cards-grid" id="mySubmissionsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Profile Card -->
+    <section class="section-block" id="profileSection" aria-labelledby="profileHeading">
+      <div class="section-header">
+        <h2 id="profileHeading">Account Profile</h2>
+      </div>
+      <div class="card anim-slide-up" id="profileCard">
+        <p class="text-muted" id="profileGuestNote">Sign in to view your profile details.</p>
+        <dl class="detail-list is-hidden" id="profileDetailsList">
+          <div><dt>Name</dt><dd id="profileName">—</dd></div>
+          <div><dt>Email</dt><dd id="profileEmail">—</dd></div>
+          <div><dt>Phone</dt><dd id="profilePhone">—</dd></div>
+          <div><dt>Role</dt><dd id="profileRole">—</dd></div>
+          <div><dt>UID</dt><dd id="profileUid">—</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <a href="index.html" class="bottom-nav__item is-active">
+      <span aria-hidden="true">📋</span>
+      <span>Tasks</span>
+    </a>
+    <a href="#my-tasks-section" class="bottom-nav__item" id="bottomMyTasksLink">
+      <span aria-hidden="true">🗂️</span>
+      <span>My Tasks</span>
+    </a>
+    <a href="wallet.html" class="bottom-nav__item">
+      <span aria-hidden="true">💎</span>
+      <span>Wallet</span>
+    </a>
+    <a href="admin.html" class="bottom-nav__item is-hidden" id="bottomAdminLink">
+      <span aria-hidden="true">🛡️</span>
+      <span>Admin</span>
+    </a>
+  </nav>
+
+  <!-- Auth Modal (Login / Signup) -->
+  <div class="modal is-hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal__backdrop" data-close-modal="authModal"></div>
+    <div class="modal__dialog anim-slide-up">
+      <div class="modal__header">
+        <h2 id="authModalTitle">Sign In to TaskJobs</h2>
+        <button type="button" class="icon-btn" data-close-modal="authModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="tab-bar tab-bar--full" role="tablist">
+          <button type="button" class="tab-btn is-active" id="tabLoginBtn" role="tab" aria-selected="true">Login</button>
+          <button type="button" class="tab-btn" id="tabSignupBtn" role="tab" aria-selected="false">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" class="input" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="input" required autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <div class="form-error is-hidden" id="loginError"></div>
+          <button type="submit" class="btn btn--primary btn--block anim-pop" id="loginSubmitBtn">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signupForm" class="stack-form is-hidden" novalidate>
+          <div class="form-group">
+            <label for="signupName">Full Name</label>
+            <input type="text" id="signupName" class="input" required minlength="2" maxlength="80" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="signupPhone">Mobile Number</label>
+            <input type="tel" id="signupPhone" class="input" required minlength="7" maxlength="20" placeholder="03001234567" />
+          </div>
+          <div class="form-group">
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" class="input" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <input type="password" id="signupPassword" class="input" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" />
+          </div>
+          <div class="form-error is-hidden" id="signupError"></div>
+          <button type="submit" class="btn btn--primary btn--block anim-pop" id="signupSubmitBtn">
+            Create Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Task Modal (Poster — 2 Reference Screenshots Required) -->
+  <div class="modal is-hidden" id="createTaskModal" role="dialog" aria-modal="true" aria-labelledby="createTaskTitle">
+    <div class="modal__backdrop" data-close-modal="createTaskModal"></div>
+    <div class="modal__dialog modal__dialog--lg anim-slide-up">
+      <div class="modal__header">
+        <h2 id="createTaskTitle">Create New Task</h2>
+        <button type="button" class="icon-btn" data-close-modal="createTaskModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal__body">
+        <form id="createTaskForm" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="taskTitleInput">Task Title</label>
+            <input type="text" id="taskTitleInput" class="input" required minlength="4" maxlength="120" placeholder="e.g., Install app and share 2 screenshots" />
+          </div>
+          <div class="form-group">
+            <label for="taskDescInput">Task Description &amp; Instructions</label>
+            <textarea id="taskDescInput" class="textarea" rows="4" required minlength="10" maxlength="2000" placeholder="Explain clearly what the worker must do and what both reference & proof screenshots show..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taskRewardInput">Reward per Worker (Diamonds)</label>
+              <input type="number" id="taskRewardInput" class="input" required min="1" step="1" placeholder="500" />
+            </div>
+            <div class="form-group">
+              <label for="taskWorkersInput">Total Workers Needed</label>
+              <input type="number" id="taskWorkersInput" class="input" required min="1" max="500" step="1" placeholder="10" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taskRefProof1Input">Task Reference Screenshot 1 (Required)*</label>
+              <input type="file" id="taskRefProof1Input" class="input input--file" accept="image/png,image/jpeg,image/webp" required />
+              <img id="taskRefProof1Preview" class="upload-preview is-hidden" alt="Task reference screenshot 1 preview" />
+            </div>
+            <div class="form-group">
+              <label for="taskRefProof2Input">Task Reference Screenshot 2 (Required)*</label>
+              <input type="file" id="taskRefProof2Input" class="input input--file" accept="image/png,image/jpeg,image/webp" required />
+              <img id="taskRefProof2Preview" class="upload-preview is-hidden" alt="Task reference screenshot 2 preview" />
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <div class="calc-box__row">
+              <span>Required Diamonds (Held in Escrow):</span>
+              <strong id="calcRequiredDiamonds">0 ♦</strong>
+            </div>
+            <div class="calc-box__row">
+              <span>Your Available Balance:</span>
+              <strong id="calcAvailableDiamonds">0 ♦</strong>
+            </div>
+            <small class="text-muted">Note: Cancelling an active task later applies a 10% task cancellation fee on remaining held funds.</small>
+          </div>
+
+          <div class="form-error is-hidden" id="createTaskError"></div>
+          <button type="submit" class="btn btn--primary btn--block anim-pop" id="createTaskSubmitBtn">
+            Reserve Diamonds &amp; Publish Task
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail & Two-Screenshot Submission Modal -->
+  <div class="modal is-hidden" id="taskDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailTaskTitle">
+    <div class="modal__backdrop" data-close-modal="taskDetailModal"></div>
+    <div class="modal__dialog modal__dialog--lg anim-slide-up">
+      <div class="modal__header">
+        <h2 id="detailTaskTitle">Task Details</h2>
+        <button type="button" class="icon-btn" data-close-modal="taskDetailModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="task-meta-bar">
+          <span class="pill pill--accent" id="detailTaskReward">0 ♦ / worker</span>
+          <span class="pill" id="detailTaskSlots">0 / 0 workers</span>
+          <span class="pill" id="detailTaskStatus">active</span>
+        </div>
+
+        <p class="task-detail-desc" id="detailTaskDesc"></p>
+
+        <div id="detailRefImagesWrap" class="is-hidden" style="margin-bottom:12px;">
+          <small class="text-muted">Poster Reference Screenshots (tap to zoom)</small>
+          <div class="proof-pair" style="margin-top:6px;">
+            <img id="detailRefImage1" src="" alt="Poster reference screenshot 1" class="proof-thumb detail-ref-zoom" />
+            <img id="detailRefImage2" src="" alt="Poster reference screenshot 2" class="proof-thumb detail-ref-zoom" />
+          </div>
+        </div>
+
+        <div class="poster-info-box">
+          <strong>Posted by:</strong> <span id="detailPosterName">—</span>
+          <span class="text-muted" id="detailPosterMeta"></span>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Worker Proof Submission Form -->
+        <div id="submissionFormWrapper">
+          <h3>Submit Proof (Two Screenshots Required)</h3>
+          <p class="text-muted">Both Screenshot 1 and Screenshot 2 are mandatory before submitting.</p>
+
+          <form id="submissionForm" class="stack-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="proof1Input">Screenshot 1 (Required)*</label>
+                <input type="file" id="proof1Input" class="input input--file" accept="image/png,image/jpeg,image/webp" required />
+                <img id="proof1Preview" class="upload-preview is-hidden" alt="Screenshot 1 preview" />
+              </div>
+              <div class="form-group">
+                <label for="proof2Input">Screenshot 2 (Required)*</label>
+                <input type="file" id="proof2Input" class="input input--file" accept="image/png,image/jpeg,image/webp" required />
+                <img id="proof2Preview" class="upload-preview is-hidden" alt="Screenshot 2 preview" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="workerNoteInput">Worker Note (Required)*</label>
+              <textarea id="workerNoteInput" class="textarea" rows="3" required minlength="3" maxlength="1000" placeholder="Add details or completion note for the poster..."></textarea>
+            </div>
+
+            <div class="form-error is-hidden" id="submissionError"></div>
+            <button type="submit" class="btn btn--primary btn--block anim-pop" id="submissionSubmitBtn">
+              Submit Task Proof
+            </button>
+          </form>
+        </div>
+
+        <div class="notice-box is-hidden" id="submissionBlockedNotice"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poster Review Submissions Modal -->
+  <div class="modal is-hidden" id="reviewSubmissionsModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="modal__backdrop" data-close-modal="reviewSubmissionsModal"></div>
+    <div class="modal__dialog modal__dialog--lg anim-slide-up">
+      <div class="modal__header">
+        <h2 id="reviewModalTitle">Review Task Submissions</h2>
+        <button type="button" class="icon-btn" data-close-modal="reviewSubmissionsModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="state-box is-hidden" id="reviewLoadingState">
+          <div class="spinner anim-spin" aria-hidden="true"></div>
+          <p>Loading worker submissions...</p>
+        </div>
+        <div class="state-box is-hidden" id="reviewEmptyState">
+          <p class="state-box__title">No submissions yet</p>
+          <p class="text-muted">Workers haven't submitted proof for this task yet.</p>
+        </div>
+        <div id="submissionsList" class="stack-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Size Image Preview Modal -->
+  <div class="modal is-hidden" id="imagePreviewModal" role="dialog" aria-modal="true" aria-labelledby="imagePreviewTitle">
+    <div class="modal__backdrop" data-close-modal="imagePreviewModal"></div>
+    <div class="modal__dialog modal__dialog--xl anim-slide-up">
+      <div class="modal__header">
+        <h2 id="imagePreviewTitle">Screenshot Preview</h2>
+        <button type="button" class="icon-btn" data-close-modal="imagePreviewModal" aria-label="Close preview">✕</button>
+      </div>
+      <div class="modal__body image-preview-body">
+        <img id="fullSizePreviewImg" src="" alt="Full size proof screenshot" class="full-preview-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Drawer / Modal -->
+  <div class="modal is-hidden" id="notificationsModal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+    <div class="modal__backdrop" data-close-modal="notificationsModal"></div>
+    <div class="modal__dialog anim-slide-up">
+      <div class="modal__header">
+        <h2 id="notifModalTitle">Notifications</h2>
+        <button type="button" class="icon-btn" data-close-modal="notificationsModal" aria-label="Close notifications">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="modal__toolbar-end">
+          <button type="button" class="btn btn--ghost btn--xs anim-pop" id="markAllNotifsReadBtn">
+            Mark all as read
+          </button>
+        </div>
+        <div class="state-box is-hidden" id="notifsEmptyState">
+          <p class="state-box__title">No notifications</p>
+        </div>
+        <div id="notificationsList" class="stack-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal is-hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal__backdrop" data-close-modal="confirmModal"></div>
+    <div class="modal__dialog modal__dialog--sm anim-slide-up">
+      <div class="modal__header">
+        <h2 id="confirmModalTitle">Please Confirm</h2>
+        <button type="button" class="icon-btn" data-close-modal="confirmModal" aria-label="Cancel">✕</button>
+      </div>
+      <div class="modal__body">
+        <p id="confirmModalMessage">Are you sure?</p>
+        <div class="form-error is-hidden" id="confirmModalError"></div>
+        <div class="modal__footer-actions">
+          <button type="button" class="btn btn--ghost anim-pop" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn--primary anim-pop" id="confirmProceedBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

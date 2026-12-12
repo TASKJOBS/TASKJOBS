@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="TaskJobs Wallet — Diamonds, Topups, JazzCash & EasyPaisa Withdrawals, and History." />
+  <title>Wallet — TaskJobs (Chhota Kaam - Pakka Paisa)</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="wallet">
+  <!-- Top Navigation -->
+  <header class="topbar" role="banner">
+    <div class="container topbar__inner">
+      <a href="index.html" class="brand" aria-label="TaskJobs Home">
+        <span class="brand__badge" aria-hidden="true">TJ</span>
+        <span class="brand__text">
+          <strong class="brand__name">TaskJobs</strong>
+          <small class="brand__tagline">Chhota Kaam - Pakka Paisa</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link" data-nav="home">Tasks</a>
+        <a href="index.html#my-tasks-section" class="nav-link" data-nav="my-tasks">My Tasks</a>
+        <a href="wallet.html" class="nav-link is-active" data-nav="wallet">
+          Wallet <span class="badge-pill" id="headerDiamondCount">0 ♦</span>
+        </a>
+        <a href="admin.html" class="nav-link is-hidden" data-nav="admin" id="navAdminLink">Admin</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="btn btn--ghost btn--sm anim-pop" id="notifBellBtn" aria-label="Notifications">
+          <span>🔔</span>
+          <span class="notif-dot is-hidden" id="notifDot"></span>
+        </button>
+        <button type="button" class="btn btn--primary btn--sm anim-pop" id="openAuthModalBtn">
+          Sign In
+        </button>
+        <div class="user-chip is-hidden" id="userChip">
+          <span class="user-chip__name" id="headerUserName">User</span>
+          <button type="button" class="btn btn--ghost btn--xs anim-pop" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="alert-banner is-hidden" id="globalBanner" role="status" aria-live="polite">
+      <span class="alert-banner__text" id="globalBannerText"></span>
+      <button type="button" class="btn btn--secondary btn--xs anim-pop is-hidden" id="retryConnectionBtn">
+        Retry
+      </button>
+    </div>
+
+    <section class="card card--danger anim-slide-up is-hidden" id="blockedAccountCard" aria-live="assertive">
+      <h2>Account Restricted</h2>
+      <p>Your account is currently blocked by an administrator. Topup and withdrawal requests are disabled.</p>
+      <p class="text-muted">UID: <code id="blockedUidDisplay">—</code></p>
+    </section>
+  </div>
+
+  <main class="container main-content">
+    <section class="page-header anim-slide-up">
+      <div>
+        <h1>Diamond Wallet</h1>
+        <p class="text-muted">Diamonds are internal accounting units. Topups require verification and withdrawals are processed after admin approval.</p>
+      </div>
+    </section>
+
+    <!-- Wallet Balance Cards -->
+    <section class="stats-grid" aria-label="Wallet Balances">
+      <article class="stat-card stat-card--highlight wallet-float anim-float">
+        <span class="stat-card__label">Available Diamonds</span>
+        <strong class="stat-card__value" id="walletAvailable">0</strong>
+        <small class="stat-card__hint">Ready to spend or withdraw</small>
+      </article>
+      <article class="stat-card anim-slide-up">
+        <span class="stat-card__label">Held Diamonds</span>
+        <strong class="stat-card__value" id="walletHeld">0</strong>
+        <small class="stat-card__hint">Locked in tasks or pending reviews</small>
+      </article>
+      <article class="stat-card anim-slide-up">
+        <span class="stat-card__label">Pending Withdrawal</span>
+        <strong class="stat-card__value" id="walletPendingWithdrawal">0</strong>
+        <small class="stat-card__hint">Awaiting admin review</small>
+      </article>
+      <article class="stat-card anim-slide-up">
+        <span class="stat-card__label">Paid Withdrawal</span>
+        <strong class="stat-card__value" id="walletPaidWithdrawal">0</strong>
+        <small class="stat-card__hint">Confirmed payouts</small>
+      </article>
+    </section>
+
+    <!-- Fee Schedule Summary -->
+    <section class="card anim-slide-up fee-summary-card" aria-label="Platform Fee Rules">
+      <h2>Transparent Fee &amp; Payout Rules</h2>
+      <div class="fee-grid">
+        <div class="fee-item">
+          <span class="pill pill--accent">Topup Fee: 2%</span>
+          <p class="text-muted">Example: 1,000 deposit → 20 admin fee → 980 diamonds credited after verification.</p>
+        </div>
+        <div class="fee-item">
+          <span class="pill">Task Cancellation Fee: 10%</span>
+          <p class="text-muted">Example: 500 held → 50 admin fee → 450 diamonds refunded to poster.</p>
+        </div>
+        <div class="fee-item">
+          <span class="pill">Withdrawal Fee: 20%</span>
+          <p class="text-muted">Example: 1,000 requested → 200 admin fee → 800 net payout upon approval.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Topup & Withdrawal Forms Grid -->
+    <section class="two-col-grid" id="walletActionsSection">
+      <!-- Topup Request Card -->
+      <article class="card anim-slide-up">
+        <h2>Request Diamond Topup</h2>
+        <p class="text-muted">Submit a topup request with payment reference/evidence. Balance updates only after admin verification (2% fee applies).</p>
+
+        <form id="topupForm" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="topupAmountInput">Deposit Amount (Diamonds)</label>
+            <input type="number" id="topupAmountInput" class="input" required min="10" step="1" placeholder="1000" />
+          </div>
+          <div class="form-group">
+            <label for="topupChannelInput">Payment Method / Channel</label>
+            <select id="topupChannelInput" class="select" required>
+              <option value="JazzCash">JazzCash</option>
+              <option value="EasyPaisa">EasyPaisa</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="topupReferenceInput">Payment Reference / Proof Note</label>
+            <input type="text" id="topupReferenceInput" class="input" required minlength="4" maxlength="200" placeholder="TID / Sender number / payment details" />
+          </div>
+
+          <div class="calc-box">
+            <div class="calc-box__row">
+              <span>Gross Deposit:</span>
+              <strong id="topupGrossPreview">0 ♦</strong>
+            </div>
+            <div class="calc-box__row">
+              <span>Platform Fee (2%):</span>
+              <strong id="topupFeePreview">0 ♦</strong>
+            </div>
+            <div class="calc-box__row calc-box__row--total">
+              <span>Net Diamonds Credited (98%):</span>
+              <strong id="topupNetPreview">0 ♦</strong>
+            </div>
+          </div>
+
+          <div class="form-error is-hidden" id="topupError"></div>
+          <button type="submit" class="btn btn--primary btn--block anim-pop" id="topupSubmitBtn">
+            Submit Topup Request
+          </button>
+        </form>
+      </article>
+
+      <!-- Withdrawal Request Card -->
+      <article class="card anim-slide-up">
+        <h2>Request Withdrawal</h2>
+        <p class="text-muted">Withdraw available diamonds via JazzCash or EasyPaisa. A 20% platform fee is deducted.</p>
+
+        <form id="withdrawalForm" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="withdrawAmountInput">Requested Amount (Diamonds)</label>
+            <input type="number" id="withdrawAmountInput" class="input" required min="10" step="1" placeholder="1000" />
+          </div>
+          <div class="form-group">
+            <label for="withdrawMethodInput">Payout Method</label>
+            <select id="withdrawMethodInput" class="select" required>
+              <option value="JazzCash">JazzCash</option>
+              <option value="EasyPaisa">EasyPaisa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="withdrawNumberInput">Account / Mobile Number</label>
+            <input type="tel" id="withdrawNumberInput" class="input" required minlength="7" maxlength="25" placeholder="03001234567" />
+          </div>
+
+          <div class="calc-box">
+            <div class="calc-box__row">
+              <span>Requested Amount:</span>
+              <strong id="withdrawGrossPreview">0 ♦</strong>
+            </div>
+            <div class="calc-box__row">
+              <span>Withdrawal Fee (20%):</span>
+              <strong id="withdrawFeePreview">0 ♦</strong>
+            </div>
+            <div class="calc-box__row calc-box__row--total">
+              <span>Net Payout (80%):</span>
+              <strong id="withdrawNetPreview">0 ♦</strong>
+            </div>
+          </div>
+
+          <div class="form-error is-hidden" id="withdrawalError"></div>
+          <button type="submit" class="btn btn--primary btn--block anim-pop" id="withdrawalSubmitBtn">
+            Request Withdrawal
+          </button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Withdrawal Requests Status -->
+    <section class="section-block" aria-labelledby="withdrawalsHeading">
+      <div class="section-header">
+        <h2 id="withdrawalsHeading">My Withdrawal Requests</h2>
+        <button type="button" class="btn btn--ghost btn--sm anim-pop" id="refreshWalletBtn">Refresh</button>
+      </div>
+      <div class="state-box is-hidden" id="withdrawalsEmpty">
+        <p class="state-box__title">No withdrawal requests yet</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="withdrawalsTable">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Number</th>
+              <th>Amount</th>
+              <th>Fee (20%)</th>
+              <th>Net Payout</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="withdrawalsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Immutable Transaction History -->
+    <section class="section-block" aria-labelledby="txHistoryHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="txHistoryHeading">Transaction History</h2>
+          <p class="text-muted">Complete ledger of earnings, escrow holds, refunds, fees, topups, and withdrawals.</p>
+        </div>
+        <label for="txTypeFilter" class="sr-only">Filter transactions by type</label>
+        <select id="txTypeFilter" class="select select--sm">
+          <option value="all">All Types</option>
+          <option value="earn">Earn</option>
+          <option value="spend">Spend</option>
+          <option value="hold">Hold</option>
+          <option value="refund">Refund</option>
+          <option value="fee">Fee</option>
+        </select>
+      </div>
+
+      <div class="state-box is-hidden" id="txEmptyState">
+        <p class="state-box__title">No transactions recorded yet</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="transactionsTable">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Task / Ref</th>
+              <th>Description</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <a href="index.html" class="bottom-nav__item">
+      <span aria-hidden="true">📋</span>
+      <span>Tasks</span>
+    </a>
+    <a href="index.html#my-tasks-section" class="bottom-nav__item">
+      <span aria-hidden="true">🗂️</span>
+      <span>My Tasks</span>
+    </a>
+    <a href="wallet.html" class="bottom-nav__item is-active">
+      <span aria-hidden="true">💎</span>
+      <span>Wallet</span>
+    </a>
+    <a href="admin.html" class="bottom-nav__item is-hidden" id="bottomAdminLink">
+      <span aria-hidden="true">🛡️</span>
+      <span>Admin</span>
+    </a>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="modal is-hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal__backdrop" data-close-modal="authModal"></div>
+    <div class="modal__dialog anim-slide-up">
+      <div class="modal__header">
+        <h2 id="authModalTitle">Sign In to TaskJobs</h2>
+        <button type="button" class="icon-btn" data-close-modal="authModal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal__body">
+        <form id="loginForm" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" class="input" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="input" required autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <div class="form-error is-hidden" id="loginError"></div>
+          <button type="submit" class="btn btn--primary btn--block anim-pop" id="loginSubmitBtn">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div class="modal is-hidden" id="notificationsModal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+    <div class="modal__backdrop" data-close-modal="notificationsModal"></div>
+    <div class="modal__dialog anim-slide-up">
+      <div class="modal__header">
+        <h2 id="notifModalTitle">Notifications</h2>
+        <button type="button" class="icon-btn" data-close-modal="notificationsModal" aria-label="Close notifications">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="modal__toolbar-end">
+          <button type="button" class="btn btn--ghost btn--xs anim-pop" id="markAllNotifsReadBtn">Mark all as read</button>
+        </div>
+        <div class="state-box is-hidden" id="notifsEmptyState">
+          <p class="state-box__title">No notifications</p>
+        </div>
+        <div id="notificationsList" class="stack-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal is-hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal__backdrop" data-close-modal="confirmModal"></div>
+    <div class="modal__dialog modal__dialog--sm anim-slide-up">
+      <div class="modal__header">
+        <h2 id="confirmModalTitle">Please Confirm</h2>
+        <button type="button" class="icon-btn" data-close-modal="confirmModal" aria-label="Cancel">✕</button>
+      </div>
+      <div class="modal__body">
+        <p id="confirmModalMessage">Are you sure?</p>
+        <div class="modal__footer-actions">
+          <button type="button" class="btn btn--ghost anim-pop" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn--primary anim-pop" id="confirmProceedBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

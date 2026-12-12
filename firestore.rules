@@ -1,0 +1,137 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (currentUserDoc().data != null && currentUserDoc().data.role == 'admin')
+      );
+    }
+
+    function isBlockedUser() {
+      return isSignedIn() &&
+        currentUserDoc().data != null &&
+        currentUserDoc().data.isBlocked == true;
+    }
+
+    function isActiveUser() {
+      return isSignedIn() && !isBlockedUser();
+    }
+
+    // 1. users collection
+    // Clients can read their own profile (or any user if admin).
+    // All writes (balances, heldDiamonds, role, isBlocked) are server-only via Admin SDK.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // 2. tasks collection
+    // Read for task feed & details; writes go through backend API.
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow create, update, delete: if false;
+    }
+
+    // 3. task_submissions collection
+    // Worker can read their own submission; poster of the task can read submissions for their task; admin can read all.
+    // Writes happen through backend API for duplicate checks, escrow release, and dispute handling.
+    match /task_submissions/{submissionId} {
+      allow read: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        resource.data.posterId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
+    // 4. transactions collection (immutable financial ledger)
+    match /transactions/{txId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
+    // 5. withdrawals collection
+    match /withdrawals/{withdrawalId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
+    // 6. notifications collection
+    // Users can read their own notifications and mark isRead=true; creation/deletion is server-only.
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow update: if isActiveUser() &&
+        resource.data.userId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) &&
+        request.resource.data.isRead == true;
+      allow create, delete: if false;
+    }
+
+    // Internal / Administrative Collections (server-only writes; admin-only reads where applicable)
+    match /topups/{topupId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /disputes/{disputeId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.workerId == request.auth.uid ||
+          resource.data.posterId == request.auth.uid
+        )
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /platform_ledger/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /idempotency_keys/{keyId} {
+      allow read, write: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
