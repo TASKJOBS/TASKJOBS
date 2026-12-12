@@ -9,9 +9,9 @@
 import { getCurrentIdToken } from "./firebase-config.js";
 
 export const API_ENDPOINTS = Object.freeze({
-  netlify: "https://taskjobs.netlify.app/.netlify/functions/api",
-  vercel: "https://taskjobs.vercel.app/api",
-  render: "https://taskjobs.onrender.com"
+  netlify: "https://taskjobs-1.netlify.app/.netlify/functions/api",
+  vercel: "https://taskjobs-1.netlify.app/.netlify/functions/api",
+  render: "https://taskjobs-1.netlify.app/.netlify/functions/api"
 });
 
 export const API_FAILOVER_ORDER = Object.freeze([
