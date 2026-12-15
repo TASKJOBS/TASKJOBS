@@ -32,12 +32,12 @@ import {
  * NEVER place Firebase Admin SDK credentials or service account secrets here.
  */
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBuGIOBBbymnvGjONXEVlF6IR_urPxnLog",
-  authDomain: "easyreferral-b8f14.firebaseapp.com",
-  projectId: "easyreferral-b8f14",
-  storageBucket: "easyreferral-b8f14.firebasestorage.app",
-  messagingSenderId: "1072648638138",
-  appId: "1:1072648638138:web:deb38ddcf388d4c00bfc83"
+  apiKey: "AIzaSyBj_QQV18ifq5Sd2d3YV0WcZY8GB0_rkS4",
+  authDomain: "taskjobs-27482.firebaseapp.com",
+  projectId: "taskjobs-27482",
+  storageBucket: "taskjobs-27482.firebasestorage.app",
+  messagingSenderId: "696542216396",
+  appId: "1:696542216396:web:0c1fe43884421bc9cec269"
 };
 
 function hasPlaceholderConfig(cfg) {

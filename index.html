@@ -3,49 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="TaskJobs — Chhota Kaam - Pakka Paisa. Mobile-first micro-task marketplace." />
-  <title>TaskJobs — Chhota Kaam - Pakka Paisa</title>
+  <meta name="theme-color" content="#050608" />
+  <meta name="description" content="TaskJobs — Microtask marketplace & Diamond Wallet." />
+  <title>TaskJobs — Luxury Microtask Hub</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body data-page="home">
-  <!-- Top Navigation -->
+
+  <!-- Top Navigation Bar -->
   <header class="topbar" role="banner">
     <div class="container topbar__inner">
-      <a href="index.html" class="brand" aria-label="TaskJobs Home">
-        <span class="brand__badge" aria-hidden="true">TJ</span>
-        <span class="brand__text">
-          <strong class="brand__name">TaskJobs</strong>
-          <small class="brand__tagline">Chhota Kaam - Pakka Paisa</small>
-        </span>
-      </a>
-
-      <nav class="desktop-nav" aria-label="Primary Navigation">
-        <a href="index.html" class="nav-link is-active" data-nav="home">Tasks</a>
-        <a href="#my-tasks-section" class="nav-link" data-nav="my-tasks" id="navMyTasksLink">My Tasks</a>
-        <a href="wallet.html" class="nav-link" data-nav="wallet">
-          Wallet <span class="badge-pill" id="headerDiamondCount">0 ♦</span>
-        </a>
-        <a href="admin.html" class="nav-link is-hidden" data-nav="admin" id="navAdminLink">Admin</a>
-      </nav>
+      <div class="topbar__left">
+        <button type="button" class="home-menu-trigger anim-pop" id="openSideDrawerBtn" aria-label="Open Home Menu">
+          <span class="hamburger-icon">☰</span>
+          <span class="home-btn-label">Home</span>
+        </button>
+      </div>
 
       <div class="topbar__actions">
-        <button type="button" class="btn btn--ghost btn--sm anim-pop" id="notifBellBtn" aria-label="Notifications">
+        <a href="#/wallet" class="header-diamond-pill" data-view-target="wallet" title="Diamond Wallet">
+          <span id="headerDiamondCount">0 ♦</span>
+        </a>
+
+        <button type="button" class="btn btn--ghost btn--sm anim-pop icon-circle-btn" id="notifBellBtn" aria-label="Notifications">
           <span>🔔</span>
           <span class="notif-dot is-hidden" id="notifDot"></span>
         </button>
+
         <button type="button" class="btn btn--primary btn--sm anim-pop" id="openAuthModalBtn">
           Sign In
         </button>
+
         <div class="user-chip is-hidden" id="userChip">
           <span class="user-chip__name" id="headerUserName">User</span>
-          <button type="button" class="btn btn--ghost btn--xs anim-pop" id="logoutBtn">Logout</button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Global Alert / Failover Banner -->
+  <!-- Slide-Out Home Feature Drawer -->
+  <aside class="side-drawer is-hidden" id="sideDrawer" aria-hidden="true">
+    <div class="side-drawer__backdrop" id="closeSideDrawerBackdrop"></div>
+    <nav class="side-drawer__panel" aria-label="All App Features">
+      <div class="side-drawer__header">
+        <div class="brand">
+          <span class="brand__badge">TJ</span>
+          <span class="brand__text">
+            <strong class="brand__name">TaskJobs Menu</strong>
+            <small class="brand__tagline"> Features</small>
+          </span>
+        </div>
+        <button type="button" class="icon-btn" id="closeSideDrawerBtn" aria-label="Close Menu">✕</button>
+      </div>
+
+      <div class="side-drawer__steps">
+        <div class="drawer-step-group">
+          <span class="drawer-step-label"> DASHBOARD</span>
+          <button type="button" class="drawer-item is-active" data-view-target="home">
+            <span class="drawer-item__icon">🏠</span>
+            <div class="drawer-item__info">
+              <strong>Home Overview</strong>
+              <small>Stats, wallet &amp; quick actions</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="drawer-step-group">
+          <span class="drawer-step-label"> WORK &amp; EARN</span>
+          <button type="button" class="drawer-item" data-view-target="tasks">
+            <span class="drawer-item__icon">📋</span>
+            <div class="drawer-item__info">
+              <strong>Available Tasks</strong>
+              <small>Browse tasks &amp; submit proof</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="drawer-step-group">
+          <span class="drawer-step-label"> POST CAMPAIGN</span>
+          <button type="button" class="drawer-item" id="drawerPostTaskBtn">
+            <span class="drawer-item__icon">➕</span>
+            <div class="drawer-item__info">
+              <strong>Post a Task</strong>
+              <small>Reserve diamonds &amp; hire workers</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="drawer-step-group">
+          <span class="drawer-step-label"> MY WORKSPACE</span>
+          <button type="button" class="drawer-item" data-view-target="my-tasks" id="navMyTasksLink">
+            <span class="drawer-item__icon">🗂️</span>
+            <div class="drawer-item__info">
+              <strong>Tasks I Posted &amp; Submissions</strong>
+              <small>Manage posted tasks &amp; proofs</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="drawer-step-group">
+          <span class="drawer-step-label"> ACCOUNT PROFILE</span>
+          <button type="button" class="drawer-item" data-view-target="profile">
+            <span class="drawer-item__icon">👤</span>
+            <div class="drawer-item__info">
+              <strong>Account Profile</strong>
+              <small>Name, badge, email, UID &amp; logout</small>
+            </div>
+          </button>
+        </div>
+
+        <div class="drawer-step-group">
+          <span class="drawer-step-label"> DIAMOND WALLET</span>
+          <a href="#/wallet" class="drawer-item" data-view-target="wallet" id="drawerWalletBtn">
+            <span class="drawer-item__icon">💎</span>
+            <div class="drawer-item__info">
+              <strong>Diamond Wallet</strong>
+              <small>Deposit, withdraw &amp; history</small>
+            </div>
+          </a>
+        </div>
+
+        <div class="drawer-step-group is-hidden" id="drawerAdminGroup">
+          <span class="drawer-step-label">STEP 07 • ADMIN</span>
+          <a href="admin.html" class="drawer-item" id="navAdminLink">
+            <span class="drawer-item__icon">🛡️</span>
+            <div class="drawer-item__info">
+              <strong>Admin Panel</strong>
+              <small>Manage users, tasks &amp; payouts</small>
+            </div>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Global Alert / Blocked Account Notice -->
   <div class="container">
     <div class="alert-banner is-hidden" id="globalBanner" role="status" aria-live="polite">
       <span class="alert-banner__text" id="globalBannerText"></span>
@@ -54,7 +146,6 @@
       </button>
     </div>
 
-    <!-- Blocked Account Notice -->
     <section class="card card--danger anim-slide-up is-hidden" id="blockedAccountCard" aria-live="assertive">
       <h2>Account Restricted</h2>
       <p>Your TaskJobs account has been blocked by an administrator. You cannot create tasks, submit proof, or request financial actions while blocked.</p>
@@ -62,161 +153,453 @@
     </section>
   </div>
 
-  <!-- Main Workspace -->
+  <!-- Main Workspace (SPA Views) -->
   <main class="container main-content" id="mainContent">
-    <!-- Hero & Quick Wallet Strip -->
-    <section class="hero-strip anim-slide-up">
-      <div class="hero-strip__copy">
-        <h1>TaskJobs</h1>
-        <p class="hero-strip__tagline">Chhota Kaam - Pakka Paisa</p>
-        <p class="text-muted">Complete verified micro-tasks with two screenshots or post tasks backed by atomic diamond escrow.</p>
-      </div>
-      <div class="hero-strip__cta">
-        <button type="button" class="btn btn--primary anim-pop" id="openCreateTaskBtn">
-          + Post a Task
-        </button>
-        <a href="wallet.html" class="btn btn--secondary anim-pop">
-          Open Wallet
-        </a>
-      </div>
-    </section>
 
-    <!-- Wallet & Accounting Snapshot (Internal Accounting Units) -->
-    <section class="stats-grid" aria-label="Account Summary">
-      <article class="stat-card wallet-float anim-float">
-        <span class="stat-card__label">Available Diamonds</span>
-        <strong class="stat-card__value" id="statAvailableDiamonds">0</strong>
-        <small class="stat-card__hint">Internal accounting unit</small>
-      </article>
-      <article class="stat-card anim-slide-up">
-        <span class="stat-card__label">Held in Escrow</span>
-        <strong class="stat-card__value" id="statHeldDiamonds">0</strong>
-        <small class="stat-card__hint">Reserved for active tasks/reviews</small>
-      </article>
-      <article class="stat-card anim-slide-up">
-        <span class="stat-card__label">Active Tasks</span>
-        <strong class="stat-card__value" id="statActiveTasks">0</strong>
-        <small class="stat-card__hint">Open for workers</small>
-      </article>
-      <article class="stat-card anim-slide-up">
-        <span class="stat-card__label">Unread Alerts</span>
-        <strong class="stat-card__value" id="statUnreadNotifs">0</strong>
-        <small class="stat-card__hint">Task &amp; wallet updates</small>
-      </article>
-    </section>
+    <!-- VIEW 1: HOME DASHBOARD -->
+    <div id="view-home" class="page-view">
+      <section class="hero-strip anim-slide-up">
+        <div class="hero-strip__top">
+          <div class="hero-strip__copy">
+            <span class="neon-tag">⚡ GOLDEN EDITION</span>
+            <h1>TaskJobs</h1>
+            <p class="hero-strip__tagline">your digital partner</p>
+            <p class="text-muted">Complete verified micro-tasks and earn instant diamonds.</p>
+          </div>
 
-    <!-- Marketplace Tasks Section -->
-    <section class="section-block" id="tasksSection" aria-labelledby="tasksHeading">
-      <div class="section-header">
-        <div>
-          <h2 id="tasksHeading">Available Tasks</h2>
-          <p class="text-muted">Select a task to read instructions, view reference screenshots, and upload two proof screenshots.</p>
+          <div class="robot-wrap" aria-hidden="true">
+            <div class="robot-bubble">let's start ✨</div>
+            <div class="robot">
+              <div class="robot-head">
+                <div class="robot-eye left"><i></i></div>
+                <div class="robot-eye right"><i></i></div>
+              </div>
+              <div class="robot-body">◆</div>
+            </div>
+          </div>
         </div>
-        <div class="toolbar">
-          <label for="taskSearchInput" class="sr-only">Search tasks</label>
-          <input
-            type="search"
-            id="taskSearchInput"
-            class="input input--sm"
-            placeholder="Search tasks..."
-            autocomplete="off"
-          />
-          <button type="button" class="btn btn--ghost btn--sm anim-pop" id="refreshTasksBtn">
-            Refresh
+
+        <div class="hero-strip__cta">
+          <button type="button" class="btn btn--primary anim-pop" id="openCreateTaskBtn">
+            + Post a Task
+          </button>
+          <a href="#/wallet" class="btn btn--secondary anim-pop" data-view-target="wallet">
+            💎 Open Wallet
+          </a>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Account Summary">
+        <article class="stat-card stat-card--highlight anim-float">
+          <span class="stat-card__label">Available Diamonds</span>
+          <strong class="stat-card__value" id="statAvailableDiamonds">0</strong>
+          <small class="stat-card__hint">Ready to withdraw</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Held in Escrow</span>
+          <strong class="stat-card__value" id="statHeldDiamonds">0</strong>
+          <small class="stat-card__hint">Reserved for tasks</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Active Tasks</span>
+          <strong class="stat-card__value" id="statActiveTasks">0</strong>
+          <small class="stat-card__hint">Open for workers</small>
+        </article>
+        <article class="stat-card anim-slide-up">
+          <span class="stat-card__label">Unread Alerts</span>
+          <strong class="stat-card__value" id="statUnreadNotifs">0</strong>
+          <small class="stat-card__hint">Task &amp; wallet updates</small>
+        </article>
+      </section>
+
+      <section class="section-block" id="tasksSection" aria-labelledby="tasksHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="tasksHeading">Available Tasks</h2>
+            <p class="text-muted">Select a task, follow instructions &amp; upload two proof screenshots.</p>
+          </div>
+          <div class="toolbar">
+            <label for="taskSearchInput" class="sr-only">Search tasks</label>
+            <input
+              type="search"
+              id="taskSearchInput"
+              class="input input--sm"
+              placeholder="Search tasks..."
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn--ghost btn--sm anim-pop" id="refreshTasksBtn">
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="state-box" id="tasksLoadingState">
+          <div class="spinner anim-spin" aria-hidden="true"></div>
+          <p>Loading available tasks...</p>
+        </div>
+
+        <div class="state-box is-hidden" id="tasksEmptyState">
+          <p class="state-box__title">No active tasks right now</p>
+          <p class="text-muted">Check back shortly or create a new task if you need workers.</p>
+        </div>
+
+        <div class="cards-grid" id="tasksGrid"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: MY TASKS & SUBMISSIONS -->
+    <div id="view-my-tasks" class="page-view is-hidden">
+      <section class="section-block" id="my-tasks-section" aria-labelledby="myTasksHeading">
+        <div class="section-header">
+          <div class="view-top-bar">
+            <div>
+              <h2 id="myTasksHeading">My Tasks &amp; Submissions</h2>
+              <p class="text-muted">Manage tasks you posted and track your submitted proofs.</p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--xs" data-view-target="home">← Home</button>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="My Tasks Views">
+            <button type="button" class="tab-btn is-active anim-pop" role="tab" aria-selected="true" data-mytab="posted">
+              Tasks I Posted
+            </button>
+            <button type="button" class="tab-btn anim-pop" role="tab" aria-selected="false" data-mytab="submitted">
+              My Submissions
+            </button>
+          </div>
+        </div>
+
+        <div class="state-box" id="myTasksGuestState">
+          <p class="state-box__title">Sign in to view your tasks</p>
+          <p class="text-muted">Create tasks, review worker screenshots, or check your submission status.</p>
+          <button type="button" class="btn btn--primary btn--sm anim-pop" id="guestMyTasksAuthBtn">
+            Sign In / Register
+          </button>
+        </div>
+
+        <div id="postedTasksPanel" class="is-hidden">
+          <div class="state-box is-hidden" id="postedTasksEmpty">
+            <p class="state-box__title">You haven't posted any tasks yet</p>
+            <p class="text-muted">Click "+ Post a Task" to reserve diamonds and hire workers.</p>
+          </div>
+          <div class="cards-grid" id="postedTasksGrid"></div>
+        </div>
+
+        <div id="mySubmissionsPanel" class="is-hidden">
+          <div class="state-box is-hidden" id="mySubmissionsEmpty">
+            <p class="state-box__title">No submissions yet</p>
+            <p class="text-muted">Open an active task and submit two screenshots with a note.</p>
+          </div>
+          <div class="cards-grid" id="mySubmissionsGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 3: ACCOUNT PROFILE -->
+    <div id="view-profile" class="page-view is-hidden">
+      <section class="section-block" id="profileSection" aria-labelledby="profileHeading">
+        <div class="section-header">
+          <div class="view-top-bar">
+            <h2 id="profileHeading">Account Profile</h2>
+            <button type="button" class="btn btn--ghost btn--xs" data-view-target="home">← Home</button>
+          </div>
+        </div>
+
+        <div class="card anim-slide-up" id="profileCard">
+          <div class="profile-card__header">
+            <div>
+              <h3 class="profile-card__title">Member Details</h3>
+              <p class="text-muted" id="profileGuestNote">Sign in to view your profile details and manage your session.</p>
+            </div>
+            <button type="button" class="btn btn--danger-outline btn--sm anim-pop" id="logoutBtn" title="Log out of your account">
+              ⎋ Logout
+            </button>
+          </div>
+
+          <dl class="detail-list is-hidden" id="profileDetailsList">
+            <div><dt>Name</dt><dd id="profileName">—</dd></div>
+            <div><dt>Email</dt><dd id="profileEmail">—</dd></div>
+            <div><dt>Phone</dt><dd id="profilePhone">—</dd></div>
+            <div><dt>Role</dt><dd id="profileRole">—</dd></div>
+            <div><dt>UID</dt><dd id="profileUid">—</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 4: DIAMOND WALLET (COMBINED FROM wallet.html) -->
+    <div id="view-wallet" class="page-view is-hidden">
+      <div class="wallet-topbar">
+        <button type="button" class="wallet-menu-btn" id="walletMenuBtn">☰ Menu</button>
+        <span class="wallet-topbar-title">My Wallet</span>
+        <button type="button" class="btn btn--ghost btn--sm" id="refreshWalletBtnTop">↻ Refresh</button>
+      </div>
+
+      <div class="wallet-drawer is-hidden" id="walletDrawer">
+        <div class="wallet-drawer__backdrop" id="walletDrawerBackdrop"></div>
+        <div class="wallet-drawer__panel">
+          <div class="wallet-drawer__header">
+            <strong>💎 Wallet Menu</strong>
+            <button type="button" class="icon-btn" id="closeWalletDrawer">✕</button>
+          </div>
+          <button type="button" class="drawer-item wallet-nav-btn is-active" data-target="walletHome">
+            <span class="drawer-item__icon">🏠</span>
+            <div class="drawer-item__info"><strong>Wallet Home</strong><small>Balance &amp; Quick Actions</small></div>
+          </button>
+          <button type="button" class="drawer-item wallet-nav-btn" data-target="topupPanel">
+            <span class="drawer-item__icon">➕</span>
+            <div class="drawer-item__info"><strong>Topup Diamonds</strong><small>Add Diamonds • 2% Fee</small></div>
+          </button>
+          <button type="button" class="drawer-item wallet-nav-btn" data-target="withdrawPanel">
+            <span class="drawer-item__icon">💸</span>
+            <div class="drawer-item__info"><strong>Withdraw</strong><small>JazzCash / EasyPaisa • 20% Fee</small></div>
+          </button>
+          <button type="button" class="drawer-item wallet-nav-btn" data-target="topupHistoryPanel">
+            <span class="drawer-item__icon">🧾</span>
+            <div class="drawer-item__info"><strong>Topup History</strong><small>All Topup Requests</small></div>
+          </button>
+          <button type="button" class="drawer-item wallet-nav-btn" data-target="withdrawHistoryPanel">
+            <span class="drawer-item__icon">📤</span>
+            <div class="drawer-item__info"><strong>Withdrawal History</strong><small>Payout Status</small></div>
+          </button>
+          <button type="button" class="drawer-item wallet-nav-btn" data-target="txHistoryPanel">
+            <span class="drawer-item__icon">📜</span>
+            <div class="drawer-item__info"><strong>Transaction History</strong><small>Full Ledger</small></div>
+          </button>
+          <button type="button" class="drawer-item wallet-nav-btn" data-target="feePanel">
+            <span class="drawer-item__icon">📋</span>
+            <div class="drawer-item__info"><strong>Fee &amp; Payout Rules</strong><small>Transparent Fees</small></div>
           </button>
         </div>
       </div>
 
-      <!-- Loading State -->
-      <div class="state-box" id="tasksLoadingState">
-        <div class="spinner anim-spin" aria-hidden="true"></div>
-        <p>Loading available tasks...</p>
-      </div>
+      <div class="wallet-panel" id="walletHome">
+        <section class="page-header anim-slide-up">
+          <div class="view-top-bar">
+            <div>
+              <h1>Diamond Wallet</h1>
+              <p class="text-muted">Diamonds are internal accounting units. Topups require verification and withdrawals are processed after admin approval (maximum 12H).</p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--xs" data-view-target="home">← Home</button>
+          </div>
+        </section>
 
-      <!-- Empty State -->
-      <div class="state-box is-hidden" id="tasksEmptyState">
-        <p class="state-box__title">No active tasks right now</p>
-        <p class="text-muted">Check back shortly or create a new task if you need workers.</p>
-      </div>
+        <section class="stats-grid" aria-label="Wallet Balances">
+          <article class="stat-card stat-card--highlight anim-float">
+            <span class="stat-card__label">Available Diamonds</span>
+            <strong class="stat-card__value" id="walletAvailable">0</strong>
+            <small class="stat-card__hint">Ready to spend or withdraw</small>
+          </article>
+          <article class="stat-card anim-slide-up">
+            <span class="stat-card__label">Held Diamonds</span>
+            <strong class="stat-card__value" id="walletHeld">0</strong>
+            <small class="stat-card__hint">Locked in tasks or pending reviews</small>
+          </article>
+          <article class="stat-card anim-slide-up">
+            <span class="stat-card__label">Pending Withdrawal</span>
+            <strong class="stat-card__value" id="walletPendingWithdrawal">0</strong>
+            <small class="stat-card__hint">Awaiting admin review</small>
+          </article>
+          <article class="stat-card anim-slide-up">
+            <span class="stat-card__label">Paid Withdrawal</span>
+            <strong class="stat-card__value" id="walletPaidWithdrawal">0</strong>
+            <small class="stat-card__hint">Confirmed payouts</small>
+          </article>
+        </section>
 
-      <!-- Task Cards Container -->
-      <div class="cards-grid" id="tasksGrid"></div>
-    </section>
-
-    <!-- My Tasks & Poster Submissions Section -->
-    <section class="section-block" id="my-tasks-section" aria-labelledby="myTasksHeading">
-      <div class="section-header">
-        <div>
-          <h2 id="myTasksHeading">My Tasks &amp; Submissions</h2>
-          <p class="text-muted">Track tasks you posted, review worker proofs, and monitor your own submissions.</p>
+        <div class="wallet-quick-actions">
+          <button type="button" class="btn btn--primary wallet-nav-btn" data-target="topupPanel">➕ Topup</button>
+          <button type="button" class="btn btn--secondary wallet-nav-btn" data-target="withdrawPanel">💸 Withdraw</button>
+          <button type="button" class="btn btn--ghost wallet-nav-btn" data-target="txHistoryPanel">📜 History</button>
+          <button type="button" class="btn btn--ghost wallet-nav-btn" data-target="feePanel">📋 Fee Rules</button>
         </div>
-        <div class="tab-bar" role="tablist" aria-label="My Tasks Views">
-          <button type="button" class="tab-btn is-active anim-pop" role="tab" aria-selected="true" data-mytab="posted">
-            Tasks I Posted
-          </button>
-          <button type="button" class="tab-btn anim-pop" role="tab" aria-selected="false" data-mytab="submitted">
-            My Submissions
-          </button>
+
+        <div class="wallet-home-hint">
+          <span>💡</span>
+          <p>Topup, Withdraw aur History ke liye <b>☰ Menu</b> dabao. Sab kuch alag alag hai, dashboard clean rahega.</p>
         </div>
       </div>
 
-      <!-- Sign-in prompt when logged out -->
-      <div class="state-box" id="myTasksGuestState">
-        <p class="state-box__title">Sign in to view your tasks</p>
-        <p class="text-muted">Create tasks, review worker screenshots, or check your submission status.</p>
-        <button type="button" class="btn btn--primary btn--sm anim-pop" id="guestMyTasksAuthBtn">
-          Sign In / Register
-        </button>
+      <div class="wallet-panel is-hidden" id="topupPanel">
+        <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
+        <article class="card anim-slide-up">
+          <h2>Request Diamond Topup</h2>
+          <p class="text-muted">Submit a topup request with account holder name, payment reference, and screenshot proof. Balance updates only after admin verification (2% fee applies).<br />Account Holder Name: <strong>SHARAFAT ALI</strong> | JazzCash: <code>03081072880</code> | EasyPaisa: <code>03424499573</code></p>
+          <form id="topupForm" class="stack-form" novalidate>
+            <div class="form-group">
+              <label for="topupAmountInput">Deposit Amount (Diamonds)</label>
+              <input type="number" id="topupAmountInput" class="input" required min="10" step="1" placeholder="1000" />
+            </div>
+            <div class="form-group">
+              <label for="topupChannelInput">Payment Method / Channel</label>
+              <select id="topupChannelInput" class="select" required>
+                <option value="JazzCash">JazzCash</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="topupHolderInput">Account Holder Name (Required)*</label>
+              <input type="text" id="topupHolderInput" class="input" required minlength="2" maxlength="100" placeholder="Sender / Account holder full name" />
+            </div>
+            <div class="form-group">
+              <label for="topupReferenceInput">Payment Reference / TID Note (Required)*</label>
+              <input type="text" id="topupReferenceInput" class="input" required minlength="4" maxlength="200" placeholder="TID / Sender number / payment details" />
+            </div>
+            <div class="form-group">
+              <label for="topupProofInput">Payment Screenshot Proof (Required)*</label>
+              <input type="file" id="topupProofInput" class="input input--file" accept="image/png,image/jpeg,image/webp" required />
+              <img id="topupProofPreview" class="upload-preview is-hidden" alt="Topup payment proof preview" />
+            </div>
+            <div class="calc-box">
+              <div class="calc-box__row"><span>Gross Deposit:</span><strong id="topupGrossPreview">0 ♦</strong></div>
+              <div class="calc-box__row"><span>Platform Fee (2%):</span><strong id="topupFeePreview">0 ♦</strong></div>
+              <div class="calc-box__row calc-box__row--total"><span>Net Diamonds Credited (98%):</span><strong id="topupNetPreview">0 ♦</strong></div>
+            </div>
+            <div class="form-error is-hidden" id="topupError"></div>
+            <button type="submit" class="btn btn--primary btn--block anim-pop" id="topupSubmitBtn">Submit Topup Request</button>
+          </form>
+        </article>
       </div>
 
-      <!-- Poster's Tasks Panel -->
-      <div id="postedTasksPanel" class="is-hidden">
-        <div class="state-box is-hidden" id="postedTasksEmpty">
-          <p class="state-box__title">You haven't posted any tasks yet</p>
-          <p class="text-muted">Click "+ Post a Task" to reserve diamonds and hire workers.</p>
-        </div>
-        <div class="cards-grid" id="postedTasksGrid"></div>
+      <div class="wallet-panel is-hidden" id="withdrawPanel">
+        <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
+        <article class="card anim-slide-up">
+          <h2>Request Withdrawal</h2>
+          <p class="text-muted">Withdraw available diamonds via JazzCash, EasyPaisa, or Bank Transfer. A 20% platform fee is deducted.</p>
+          <form id="withdrawalForm" class="stack-form" novalidate>
+            <div class="form-group">
+              <label for="withdrawAmountInput">Requested Amount (Diamonds)</label>
+              <input type="number" id="withdrawAmountInput" class="input" min="10" step="1" required placeholder="e.g. 1000" />
+            </div>
+            <div class="form-group">
+              <label for="withdrawMethodInput">Payout Method</label>
+              <select id="withdrawMethodInput" class="select" required>
+                <option value="JazzCash">JazzCash</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="withdrawHolderInput">Account Holder Name</label>
+              <input type="text" id="withdrawHolderInput" class="input" required placeholder="Account title / holder name" />
+            </div>
+            <div class="form-group">
+              <label for="withdrawNumberInput">Account / Mobile Number</label>
+              <input type="text" id="withdrawNumberInput" class="input" required placeholder="03001234567 or IBAN / Account No" />
+            </div>
+            <div class="calc-box">
+              <div class="calc-box__row"><span>Requested Amount:</span><strong id="withdrawGrossPreview">0 ♦</strong></div>
+              <div class="calc-box__row"><span>Withdrawal Fee (20%):</span><strong id="withdrawFeePreview">0 ♦</strong></div>
+              <div class="calc-box__row"><span>Net Payout (80%):</span><strong id="withdrawNetPreview">0 ♦</strong></div>
+            </div>
+            <div class="form-error is-hidden" id="withdrawalError"></div>
+            <button type="submit" class="btn btn--primary btn--block anim-pop" id="withdrawalSubmitBtn">Request Withdrawal</button>
+          </form>
+        </article>
       </div>
 
-      <!-- Worker's Submissions Panel -->
-      <div id="mySubmissionsPanel" class="is-hidden">
-        <div class="state-box is-hidden" id="mySubmissionsEmpty">
-          <p class="state-box__title">No submissions yet</p>
-          <p class="text-muted">Open an active task above and submit two screenshots with a note.</p>
-        </div>
-        <div class="cards-grid" id="mySubmissionsGrid"></div>
+      <div class="wallet-panel is-hidden" id="feePanel">
+        <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
+        <section class="card anim-slide-up">
+          <h2>Transparent Fee &amp; Payout Rules</h2>
+          <div class="fee-grid">
+            <div class="fee-item"><span class="pill pill--accent">Topup Fee: 2%</span></div>
+            <div class="fee-item"><span class="pill">Task Cancellation Fee: 10%</span></div>
+            <div class="fee-item"><span class="pill">Withdrawal Fee: 20%</span></div>
+          </div>
+          <p class="text-muted" style="margin-top:10px">Topup pe 2% fee, Withdrawal  20% fee, Task cancel  10% fee. </p>
+        </section>
       </div>
-    </section>
 
-    <!-- Profile Card -->
-    <section class="section-block" id="profileSection" aria-labelledby="profileHeading">
-      <div class="section-header">
-        <h2 id="profileHeading">Account Profile</h2>
+      <div class="wallet-panel is-hidden" id="topupHistoryPanel">
+        <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
+        <section class="section-block">
+          <div class="section-header">
+            <div>
+              <h2 id="topupsHeading">My Topup History</h2>
+              <p class="text-muted">Saved in Supabase <code>topups</code> table — track pending, approved, and rejected deposits.</p>
+            </div>
+          </div>
+          <div class="state-box is-hidden" id="topupsEmpty"><p class="state-box__title">No topup requests yet</p></div>
+          <div class="table-wrap">
+            <table class="data-table" id="topupsTable">
+              <thead>
+                <tr><th>Channel</th><th>Account Holder</th><th>Reference</th><th>Gross</th><th>Fee (2%)</th><th>Net Credit</th><th>Proof</th><th>Status</th><th>Date</th></tr>
+              </thead>
+              <tbody id="topupsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-      <div class="card anim-slide-up" id="profileCard">
-        <p class="text-muted" id="profileGuestNote">Sign in to view your profile details.</p>
-        <dl class="detail-list is-hidden" id="profileDetailsList">
-          <div><dt>Name</dt><dd id="profileName">—</dd></div>
-          <div><dt>Email</dt><dd id="profileEmail">—</dd></div>
-          <div><dt>Phone</dt><dd id="profilePhone">—</dd></div>
-          <div><dt>Role</dt><dd id="profileRole">—</dd></div>
-          <div><dt>UID</dt><dd id="profileUid">—</dd></div>
-        </dl>
+
+      <div class="wallet-panel is-hidden" id="withdrawHistoryPanel">
+        <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
+        <section class="section-block">
+          <div class="section-header">
+            <h2 id="withdrawalsHeading">My Withdrawal Requests</h2>
+            <button type="button" class="btn btn--ghost btn--sm anim-pop" id="refreshWalletBtn">Refresh</button>
+          </div>
+          <div class="state-box is-hidden" id="withdrawalsEmpty"><p class="state-box__title">No withdrawal requests yet</p></div>
+          <div class="table-wrap">
+            <table class="data-table" id="withdrawalsTable">
+              <thead>
+                <tr><th>Method</th><th>Account Holder</th><th>Account / Number</th><th>Amount</th><th>Fee (20%)</th><th>Net Payout</th><th>Proof</th><th>Status</th><th>Date</th></tr>
+              </thead>
+              <tbody id="withdrawalsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-    </section>
+
+      <div class="wallet-panel is-hidden" id="txHistoryPanel">
+        <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
+        <section class="section-block">
+          <div class="section-header">
+            <div>
+              <h2 id="txHistoryHeading">Transaction History</h2>
+              <p class="text-muted">Complete ledger of earnings, escrow holds, refunds, fees, topups, and withdrawals.</p>
+            </div>
+            <label for="txTypeFilter" class="sr-only">Filter transactions by type</label>
+            <select id="txTypeFilter" class="select select--sm">
+              <option value="all">All Types</option>
+              <option value="earn">Earn</option>
+              <option value="spend">Spend</option>
+              <option value="hold">Hold</option>
+              <option value="refund">Refund</option>
+              <option value="fee">Fee</option>
+            </select>
+          </div>
+          <div class="state-box is-hidden" id="txEmptyState"><p class="state-box__title">No transactions recorded yet</p></div>
+          <div class="table-wrap">
+            <table class="data-table" id="transactionsTable">
+              <thead>
+                <tr><th>Type</th><th>Amount</th><th>Task / Ref</th><th>Description</th><th>Date</th></tr>
+              </thead>
+              <tbody id="transactionsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
   </main>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Mobile Navigation">
-    <a href="index.html" class="bottom-nav__item is-active">
-      <span aria-hidden="true">📋</span>
-      <span>Tasks</span>
-    </a>
-    <a href="#my-tasks-section" class="bottom-nav__item" id="bottomMyTasksLink">
+    <button type="button" class="bottom-nav__item is-active" data-view-target="home" id="bottomHomeBtn">
+      <span aria-hidden="true">🏠</span>
+      <span>Home</span>
+    </button>
+    <button type="button" class="bottom-nav__item" id="bottomMenuDrawerBtn">
+      <span aria-hidden="true">☰</span>
+      <span>Menu</span>
+    </button>
+    <button type="button" class="bottom-nav__item" data-view-target="my-tasks" id="bottomMyTasksLink">
       <span aria-hidden="true">🗂️</span>
-      <span>My Tasks</span>
-    </a>
-    <a href="wallet.html" class="bottom-nav__item">
+      <span>My Work</span>
+    </button>
+    <a href="#/wallet" class="bottom-nav__item" data-view-target="wallet" id="bottomWalletBtn">
       <span aria-hidden="true">💎</span>
       <span>Wallet</span>
     </a>
@@ -240,7 +623,6 @@
           <button type="button" class="tab-btn" id="tabSignupBtn" role="tab" aria-selected="false">Sign Up</button>
         </div>
 
-        <!-- Login Form -->
         <form id="loginForm" class="stack-form" novalidate>
           <div class="form-group">
             <label for="loginEmail">Email</label>
@@ -256,7 +638,6 @@
           </button>
         </form>
 
-        <!-- Signup Form -->
         <form id="signupForm" class="stack-form is-hidden" novalidate>
           <div class="form-group">
             <label for="signupName">Full Name</label>
@@ -283,7 +664,7 @@
     </div>
   </div>
 
-  <!-- Create Task Modal (Poster — 2 Reference Screenshots Required) -->
+  <!-- Create Task Modal -->
   <div class="modal is-hidden" id="createTaskModal" role="dialog" aria-modal="true" aria-labelledby="createTaskTitle">
     <div class="modal__backdrop" data-close-modal="createTaskModal"></div>
     <div class="modal__dialog modal__dialog--lg anim-slide-up">
@@ -334,7 +715,7 @@
               <span>Your Available Balance:</span>
               <strong id="calcAvailableDiamonds">0 ♦</strong>
             </div>
-            <small class="text-muted">Note: Cancelling an active task later applies a 10% task cancellation fee on remaining held funds.</small>
+            <small class="text-muted">Note: you can cancel your task anytime.</small>
           </div>
 
           <div class="form-error is-hidden" id="createTaskError"></div>
@@ -378,7 +759,6 @@
 
         <hr class="divider" />
 
-        <!-- Worker Proof Submission Form -->
         <div id="submissionFormWrapper">
           <h3>Submit Proof (Two Screenshots Required)</h3>
           <p class="text-muted">Both Screenshot 1 and Screenshot 2 are mandatory before submitting.</p>
@@ -444,13 +824,13 @@
         <h2 id="imagePreviewTitle">Screenshot Preview</h2>
         <button type="button" class="icon-btn" data-close-modal="imagePreviewModal" aria-label="Close preview">✕</button>
       </div>
-      <div class="modal__body image-preview-body">
+      <div class="modal__body">
         <img id="fullSizePreviewImg" src="" alt="Full size proof screenshot" class="full-preview-img" />
       </div>
     </div>
   </div>
 
-  <!-- Notifications Drawer / Modal -->
+  <!-- Notifications Modal -->
   <div class="modal is-hidden" id="notificationsModal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
     <div class="modal__backdrop" data-close-modal="notificationsModal"></div>
     <div class="modal__dialog anim-slide-up">
@@ -493,6 +873,157 @@
 
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- SPA Router, Side Drawer & Wallet Sub-Panels Controller -->
+  <script>
+    (function () {
+      const drawer = document.getElementById("sideDrawer");
+      const openDrawerBtn = document.getElementById("openSideDrawerBtn");
+      const bottomMenuBtn = document.getElementById("bottomMenuDrawerBtn");
+      const closeDrawerBtn = document.getElementById("closeSideDrawerBtn");
+      const drawerBackdrop = document.getElementById("closeSideDrawerBackdrop");
+      const drawerPostBtn = document.getElementById("drawerPostTaskBtn");
+      const mainPostBtn = document.getElementById("openCreateTaskBtn");
+
+      const walletDrawer = document.getElementById("walletDrawer");
+      const walletNavBtns = document.querySelectorAll(".wallet-nav-btn");
+      const walletPanels = document.querySelectorAll(".wallet-panel");
+
+      const views = {
+        home: document.getElementById("view-home"),
+        tasks: document.getElementById("view-home"),
+        "my-tasks": document.getElementById("view-my-tasks"),
+        profile: document.getElementById("view-profile"),
+        wallet: document.getElementById("view-wallet")
+      };
+
+      function showWalletPanel(id) {
+        walletPanels.forEach((p) => p.classList.add("is-hidden"));
+        document.getElementById(id || "walletHome")?.classList.remove("is-hidden");
+        walletNavBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.target === (id || "walletHome")));
+        walletDrawer?.classList.add("is-hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function switchToView(viewKey, { updateHash = true } = {}) {
+        const cleanKey = views[viewKey] ? viewKey : "home";
+        Object.values(views).forEach((el) => {
+          if (el) el.classList.add("is-hidden");
+        });
+
+        const targetView = views[cleanKey] || views.home;
+        if (targetView) targetView.classList.remove("is-hidden");
+
+        document.body.dataset.page = cleanKey === "wallet" ? "wallet" : "home";
+        document.body.dataset.view = cleanKey;
+
+        document.querySelectorAll("[data-view-target]").forEach((btn) => {
+          const isMatch = btn.getAttribute("data-view-target") === cleanKey;
+          btn.classList.toggle("is-active", isMatch);
+        });
+
+        if (cleanKey === "wallet") {
+          showWalletPanel("walletHome");
+        } else {
+          walletDrawer?.classList.add("is-hidden");
+        }
+
+        if (updateHash) {
+          const desiredHash = "#/" + cleanKey;
+          if (window.location.hash !== desiredHash) {
+            history.pushState(null, "", desiredHash);
+          }
+        }
+
+        window.dispatchEvent(
+          new CustomEvent("taskjobs:viewchange", { detail: { view: cleanKey } })
+        );
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function showView(viewKey, opts) {
+        if (viewKey === "tasks") {
+          switchToView("home", opts);
+          setTimeout(() => {
+            document.getElementById("tasksSection")?.scrollIntoView({ behavior: "smooth" });
+          }, 40);
+          return;
+        }
+        switchToView(viewKey, opts);
+      }
+
+      function openDrawer() {
+        if (!drawer) return;
+        drawer.classList.remove("is-hidden");
+        drawer.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeDrawer() {
+        if (!drawer) return;
+        drawer.classList.add("is-hidden");
+        drawer.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      openDrawerBtn?.addEventListener("click", openDrawer);
+      bottomMenuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawerBackdrop?.addEventListener("click", closeDrawer);
+
+      document.querySelectorAll("[data-view-target]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          const target = el.getAttribute("data-view-target");
+          closeDrawer();
+          showView(target);
+        });
+      });
+
+      drawerPostBtn?.addEventListener("click", () => {
+        closeDrawer();
+        showView("home");
+        mainPostBtn?.click();
+      });
+
+      walletNavBtns.forEach((b) => b.addEventListener("click", () => showWalletPanel(b.dataset.target)));
+      document.getElementById("walletMenuBtn")?.addEventListener("click", () => walletDrawer?.classList.remove("is-hidden"));
+      document.getElementById("closeWalletDrawer")?.addEventListener("click", () => walletDrawer?.classList.add("is-hidden"));
+      document.getElementById("walletDrawerBackdrop")?.addEventListener("click", () => walletDrawer?.classList.add("is-hidden"));
+      document.querySelectorAll(".wallet-back-btn").forEach((b) => b.addEventListener("click", () => showWalletPanel("walletHome")));
+      document.getElementById("refreshWalletBtnTop")?.addEventListener("click", () => document.getElementById("refreshWalletBtn")?.click());
+
+      const navAdminLink = document.getElementById("navAdminLink");
+      const drawerAdminGroup = document.getElementById("drawerAdminGroup");
+      const bottomAdminLink = document.getElementById("bottomAdminLink");
+      if (navAdminLink) {
+        const observer = new MutationObserver(() => {
+          const hidden = navAdminLink.classList.contains("is-hidden");
+          drawerAdminGroup?.classList.toggle("is-hidden", hidden);
+          bottomAdminLink?.classList.toggle("is-hidden", hidden);
+        });
+        observer.observe(navAdminLink, { attributes: true, attributeFilter: ["class"] });
+      }
+
+      function resolveHashView() {
+        const h = String(window.location.hash || "");
+        if (!h.startsWith("#/")) return null;
+        const v = h.slice(2).split("?")[0].trim();
+        return views[v] ? v : "home";
+      }
+
+      window.addEventListener("hashchange", () => {
+        const v = resolveHashView();
+        if (v) showView(v, { updateHash: false });
+      });
+
+      const initialView = resolveHashView();
+      if (initialView && initialView !== "home") {
+        showView(initialView, { updateHash: false });
+      }
+    })();
+  </script>
 
   <script type="module" src="js/app.js"></script>
 </body>
