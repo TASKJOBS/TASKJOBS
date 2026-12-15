@@ -685,3 +685,4 @@ export async function deleteMyWithdrawals(userId) {
     .eq("user_id", userId);
   if (error) throw error;
 }
+
