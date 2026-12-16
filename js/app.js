@@ -771,7 +771,7 @@ function showToast(message, type = "info") {
   setTimeout(() => el.remove(), 4000);
 }
 
-function setServerStatusBanner(active, text = "Syncing with Supabase...") {
+function setServerStatusBanner(active, text = "Syncing with TaskJobs...") {
   const id = "serverConnectionBanner";
   let banner = $(id);
   if (!active) {
@@ -2218,7 +2218,7 @@ function bindEvents() {
       try {
         await loginWithEmail({ email, password });
         closeModal("authModal");
-        showToast("Signed in with Supabase.", "success");
+        showToast("Signed in with TaskJobs.", "success");
       } catch (err) {
         setFormError("loginError", err?.message || "Sign in failed.");
       }
@@ -2384,7 +2384,7 @@ function bindEvents() {
           clearScopedIdempotencyKey(idemScope);
 
           closeModal("taskDetailModal");
-          showToast("Proof submitted to Supabase.", "success");
+          showToast("Proof submitted to TaskJobs.", "success");
           await refreshAll({ force: true, bypassCooldown: true, silent: true, reason: "mutation" });
         } catch (err) {
           setFormError("submissionError", err?.message || "Failed to submit proof.");

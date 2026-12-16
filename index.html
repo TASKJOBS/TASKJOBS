@@ -22,7 +22,7 @@
 
       <div class="topbar__actions">
         <a href="#/wallet" class="header-diamond-pill" data-view-target="wallet" title="Diamond Wallet">
-          <span id="headerDiamondCount">0 ♦</span>
+          <span id="headerDiamondCount">0 💎</span>
         </a>
 
         <button type="button" class="btn btn--ghost btn--sm anim-pop icon-circle-btn" id="notifBellBtn" aria-label="Notifications">
@@ -123,8 +123,19 @@
           </a>
         </div>
 
+        <div class="drawer-step-group">
+          <span class="drawer-step-label"> CUSTOMER SUPPORT</span>
+          <button type="button" class="drawer-item" data-view-target="support" id="drawerSupportBtn">
+            <span class="drawer-item__icon">🎧</span>
+            <div class="drawer-item__info">
+              <strong>Customer Support</strong>
+              <small>WhatsApp, Telegram, Facebook &amp; Email</small>
+            </div>
+          </button>
+        </div>
+
         <div class="drawer-step-group is-hidden" id="drawerAdminGroup">
-          <span class="drawer-step-label">STEP 07 • ADMIN</span>
+          <span class="drawer-step-label">ADMIN</span>
           <a href="admin.html" class="drawer-item" id="navAdminLink">
             <span class="drawer-item__icon">🛡️</span>
             <div class="drawer-item__info">
@@ -164,7 +175,8 @@
             <span class="neon-tag">⚡ GOLDEN EDITION</span>
             <h1>TaskJobs</h1>
             <p class="hero-strip__tagline">your digital partner</p>
-            <p class="text-muted">Complete verified micro-tasks and earn instant diamonds(💎  = 1 pkr).</p>
+            <p class="text-muted">Complete verified micro-tasks and earn instant diamonds(💎  = 1 pkr)
+            1USDT=250💎.</p>
           </div>
 
           <div class="robot-wrap" aria-hidden="true">
@@ -416,7 +428,7 @@
 
         <div class="wallet-home-hint">
           <span>💡</span>
-          <p>Topup, Withdraw aur History ke liye <b>☰ Menu</b> dabao. Sab kuch alag alag hai, dashboard clean rahega.</p>
+          <p>Topup, Withdraw and History press <b>☰ Menu</b> </p>
         </div>
       </div>
 
@@ -424,7 +436,7 @@
         <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
         <article class="card anim-slide-up">
           <h2>Request Diamond Topup</h2>
-          <p class="text-muted">Submit a topup request with account holder name, payment reference, and screenshot proof. Balance updates only after admin verification (2% fee applies).<br />Account Holder Name: <strong>SHARAFAT ALI</strong> | JazzCash: <code>03081072880</code> | EasyPaisa: <code>03424499573</code></p>
+          <p class="text-muted">Submit a topup request with account holder name, payment reference, and screenshot proof. Balance updates only after admin verification (2% fee applies).<br />Account Holder Name: <strong>SHARAFAT ALI</strong> | JazzCash: <code>03081072880</code> | EasyPaisa: <code>03424499573</code> |>USDT(BSC-BEP20) 0xc59ab6abf780953903b8723b915ebbeda5e0f6ea</code></p>
           <form id="topupForm" class="stack-form" novalidate>
             <div class="form-group">
               <label for="topupAmountInput">Deposit Amount (Diamonds)</label>
@@ -518,7 +530,7 @@
           <div class="section-header">
             <div>
               <h2 id="topupsHeading">My Topup History</h2>
-              <p class="text-muted">Saved in Supabase <code>topups</code> table — track pending, approved, and rejected deposits.</p>
+              <p class="text-muted">Saved in TaskJobs <code>topups</code> table — track pending, approved, and rejected deposits.</p>
             </div>
           </div>
           <div class="state-box is-hidden" id="topupsEmpty"><p class="state-box__title">No topup requests yet</p></div>
@@ -581,6 +593,77 @@
           </div>
         </section>
       </div>
+    </div>
+
+    <!-- VIEW 5: CUSTOMER SUPPORT -->
+    <div id="view-support" class="page-view is-hidden">
+      <section class="section-block" id="supportSection" aria-labelledby="supportHeading">
+        <div class="section-header">
+          <div class="view-top-bar">
+            <div>
+              <h2 id="supportHeading">🎧 Customer Support</h2>
+              <p class="text-muted">Contact us directly on any channel below for fast help.</p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--xs" data-view-target="home">← Home</button>
+          </div>
+        </div>
+
+        <div class="card anim-slide-up" style="display:grid;gap:12px;">
+          <a
+            href="https://whatsapp.com/channel/0029Vb9fWe4F1YlTj1dgtX0i"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="drawer-item"
+            style="text-decoration:none;color:inherit;"
+          >
+            <span class="drawer-item__icon">💬</span>
+            <div class="drawer-item__info">
+              <strong>WhatsApp</strong>
+              <small>Chat directly on WhatsApp</small>
+            </div>
+          </a>
+
+          <a
+            href="https://t.me/+GQ4xSOOMCddmOTc0"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="drawer-item"
+            style="text-decoration:none;color:inherit;"
+          >
+            <span class="drawer-item__icon">✈️</span>
+            <div class="drawer-item__info">
+              <strong>Telegram</strong>
+              <small>Message us on Telegram</small>
+            </div>
+          </a>
+
+          <a
+            href="https://www.facebook.com/profile.php?id=61597392851226"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="drawer-item"
+            style="text-decoration:none;color:inherit;"
+          >
+            <span class="drawer-item__icon">📘</span>
+            <div class="drawer-item__info">
+              <strong>Facebook</strong>
+              <small>Visit &amp; message our Facebook page</small>
+            </div>
+          </a>
+
+          <a
+            href=""
+            class="drawer-item"
+            style="text-decoration:none;color:inherit;"
+          >
+            <span class="drawer-item__icon">📧</span>
+            <div class="drawer-item__info">
+              <strong>Email</strong>
+              <small>support@taskjobs.com</small>
+            </div>
+          </a>
+        </div>
+      </section>
     </div>
 
   </main>
@@ -894,7 +977,8 @@
         tasks: document.getElementById("view-home"),
         "my-tasks": document.getElementById("view-my-tasks"),
         profile: document.getElementById("view-profile"),
-        wallet: document.getElementById("view-wallet")
+        wallet: document.getElementById("view-wallet"),
+        support: document.getElementById("view-support")
       };
 
       function showWalletPanel(id) {
@@ -1028,4 +1112,3 @@
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
-
