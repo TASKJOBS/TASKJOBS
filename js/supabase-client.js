@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL = "https://jxlqehblawbuvvzidwlp.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_B6oSC7pXZJWPeQ-mwa7HEQ_hKcaZggO";
+const SUPABASE_URL = "https://coafujyoynafotjjrbnn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_EjH-lmYhAlYnh3vSqt6_2Q_ld6czSzj";
 const STORAGE_BUCKET = "proofs";
 
 // Layer 1 (Primary): Cloudinary Free Unsigned Upload
