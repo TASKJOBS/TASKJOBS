@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL = "https://coafujyoynafotjjrbnn.supabase.co";
+const SUPABASE_URL = "https://coafujjoynafotjjrbnn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_t1ol5fyPrRfFlCEmbpqKGg_N3BlZme2";
 const STORAGE_BUCKET = "proofs";
 
