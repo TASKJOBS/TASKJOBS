@@ -214,7 +214,7 @@ export async function resendVerificationEmail(email) {
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: cleanEmail,
-    options: { emailRedirectTo: window.location.origin }
+    options: { emailRedirectTo: "https://taskjobs.github.io/TASKJOBS/" }
   });
   if (error) throw error;
 }
@@ -224,7 +224,7 @@ export async function sendPasswordResetEmail(email) {
   if (!cleanEmail) throw new Error("Please enter your email address first.");
 
   const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-    redirectTo: window.location.origin
+    redirectTo: "https://taskjobs.github.io/TASKJOBS/"
   });
   if (error) throw error;
 }
