@@ -183,7 +183,8 @@ export async function signUpWithEmail({ name, phone = "", email, password }) {
     password: rawPassword,
     options: {
       data: { name: cleanName, phone: cleanPhone },
-      emailRedirectTo: window.location.origin
+      emailRedirectTo: "https://taskjobs.github.io/TASKJOBS/",
+
     }
   });
   if (error) throw error;
