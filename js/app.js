@@ -102,7 +102,11 @@ function saveCachedAuth(user, profile) {
     localStorage.setItem(
       AUTH_CACHE_KEY,
       JSON.stringify({
-        user: { id: user.id, email: user.email || "" },
+        user: {
+          id: user.id,
+          email: user.email || "",
+          user_metadata: user.user_metadata || {}
+        },
         profile: profile || null,
         savedAt: Date.now()
       })
@@ -695,7 +699,6 @@ function initRealtimeSync() {
       }
     });
 
-    // SPA View Switch Listener (0ms UI render + lazy sync only if stale)
     window.addEventListener("taskjobs:viewchange", () => {
       renderUI();
       if (isWalletView()) {
@@ -1319,19 +1322,23 @@ function ensurePasswordVisibilityToggles() {
   });
 }
 
+function getResolvedDisplayName(p) {
+  return p?.name || state.user?.user_metadata?.name || state.user?.email || "User";
+}
+
 function applyVerifiedAndBottomNavStyles(signedIn, p) {
   const verifiedBadgeHtml = signedIn
     ? ` <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#dcfce7;color:#15803d;border:1px solid #86efac;vertical-align:middle;">✓ Verified</span>`
     : "";
 
   if ($("profileName")) {
-    const baseName = p?.name || "—";
+    const baseName = p?.name || state.user?.user_metadata?.name || "—";
     $("profileName").innerHTML = `${escapeHtml(baseName)}${verifiedBadgeHtml}`;
   }
 
   const headerName = $("headerUserName");
   if (headerName && signedIn) {
-    const shortName = p?.name || state.user?.email || "User";
+    const shortName = getResolvedDisplayName(p);
     headerName.innerHTML = `${escapeHtml(shortName)} <span style="display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;background:#22c55e;color:#ffffff;margin-left:4px;">✓ Verified</span>`;
   }
 }
@@ -1672,7 +1679,7 @@ function renderUI() {
   setHidden($("openAuthModalBtn"), signedIn);
   setHidden($("userChip"), !signedIn);
   if ($("headerUserName")) {
-    $("headerUserName").textContent = p.name || state.user?.email || "User";
+    $("headerUserName").textContent = getResolvedDisplayName(p);
   }
 
   setHidden($("navAdminLink"), !isAdmin);
@@ -1683,7 +1690,7 @@ function renderUI() {
     $("blockedUidDisplay").textContent = state.user?.id || "—";
   }
 
-  if ($("headerDiamondCount")) $("headerDiamondCount").textContent = `${available} ♦`;
+  if ($("headerDiamondCount")) $("headerDiamondCount").textContent = `${available} 💎`;
   if ($("statAvailableDiamonds")) $("statAvailableDiamonds").textContent = String(available);
   if ($("statHeldDiamonds")) $("statHeldDiamonds").textContent = String(held);
   if ($("statActiveTasks")) $("statActiveTasks").textContent = String(state.tasks.length);
@@ -1709,9 +1716,9 @@ function renderUI() {
     setHidden(guestNote, signedIn);
     setHidden(detailsList, !signedIn);
     if (signedIn) {
-      if ($("profileName")) $("profileName").textContent = p.name || "—";
+      if ($("profileName")) $("profileName").textContent = p.name || state.user?.user_metadata?.name || "—";
       if ($("profileEmail")) $("profileEmail").textContent = p.email || state.user?.email || "—";
-      if ($("profilePhone")) $("profilePhone").textContent = p.phone || "—";
+      if ($("profilePhone")) $("profilePhone").textContent = p.phone || state.user?.user_metadata?.phone || "—";
       if ($("profileRole")) $("profileRole").textContent = p.role || "user";
       if ($("profileUid")) $("profileUid").textContent = state.user?.id || "—";
     }
@@ -2059,16 +2066,26 @@ async function refreshAll({ force = false, bypassCooldown = false, silent = fals
         const userId = state.user.id;
         const tasksToRun = [
           needProfileOrNotifs
-            ? dedupeRead(`profile:${userId}`, () => fetchUserProfile(userId))
+            ? dedupeRead(`profile:${userId}`, () => fetchUserProfile(userId)).catch(() => state.profile)
             : Promise.resolve(state.profile),
           needProfileOrNotifs
-            ? dedupeRead(`notifs:${userId}`, () => fetchNotifications(userId))
+            ? dedupeRead(`notifs:${userId}`, () => fetchNotifications(userId)).catch(() => state.notifications)
             : Promise.resolve(state.notifications),
-          needWallet ? dedupeRead(`tx:${userId}`, () => fetchTransactions(userId)) : Promise.resolve(state.transactions),
-          needWallet ? dedupeRead(`wd:${userId}`, () => fetchWithdrawals(userId)) : Promise.resolve(state.withdrawals),
-          needWallet ? dedupeRead(`tp:${userId}`, () => fetchTopups(userId).catch(() => [])) : Promise.resolve(state.topups),
-          needMyTasks ? dedupeRead(`posted:${userId}`, () => fetchMyPostedTasks(userId)) : Promise.resolve(state.postedTasks),
-          needMyTasks ? dedupeRead(`mysubs:${userId}`, () => fetchMySubmissions(userId)) : Promise.resolve(state.mySubmissions)
+          needWallet
+            ? dedupeRead(`tx:${userId}`, () => fetchTransactions(userId)).catch(() => state.transactions)
+            : Promise.resolve(state.transactions),
+          needWallet
+            ? dedupeRead(`wd:${userId}`, () => fetchWithdrawals(userId)).catch(() => state.withdrawals)
+            : Promise.resolve(state.withdrawals),
+          needWallet
+            ? dedupeRead(`tp:${userId}`, () => fetchTopups(userId).catch(() => []))
+            : Promise.resolve(state.topups),
+          needMyTasks
+            ? dedupeRead(`posted:${userId}`, () => fetchMyPostedTasks(userId)).catch(() => state.postedTasks)
+            : Promise.resolve(state.postedTasks),
+          needMyTasks
+            ? dedupeRead(`mysubs:${userId}`, () => fetchMySubmissions(userId)).catch(() => state.mySubmissions)
+            : Promise.resolve(state.mySubmissions)
         ];
 
         const results = await Promise.all(tasksToRun);
@@ -2088,7 +2105,7 @@ async function refreshAll({ force = false, bypassCooldown = false, silent = fals
           const postedIds = state.postedTasks.map((t) => t.id).filter(Boolean);
           const subsKey = `subsForTasks:${postedIds.slice().sort().join(",")}`;
           const rawSubs = postedIds.length
-            ? await dedupeRead(subsKey, () => fetchSubmissionsForTasks(postedIds))
+            ? await dedupeRead(subsKey, () => fetchSubmissionsForTasks(postedIds)).catch(() => [])
             : [];
           const workerIds = Array.from(new Set(rawSubs.map((s) => s.worker_id || s.workerId).filter(Boolean)));
           await fetchUsersByIdsCached(workerIds);
@@ -2667,4 +2684,3 @@ async function init() {
 }
 
 init();
-

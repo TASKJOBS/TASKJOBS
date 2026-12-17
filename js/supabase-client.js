@@ -1,7 +1,7 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL ="https://coafujyoynafotjjrbnn.supabase.co";
-const SUPABASE_ANON_KEY ="sb_publishable_EjH-lmYhAlYnh3vSqt6_2Q_ld6czSzj";
+const SUPABASE_URL = "https://coafujyoynafotjjrbnn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_EjH-lmYhAlYnh3vSqt6_2Q_ld6czSzj";
 const STORAGE_BUCKET = "proofs";
 
 // Layer 1 (Primary): Cloudinary Free Unsigned Upload
@@ -127,7 +127,6 @@ async function uploadToSupabaseStorage(blob, mime, { folder, userId }) {
   return pub.publicUrl;
 }
 
-// 2-Layer Failover Upload: Layer 1 (Cloudinary) -> Layer 2 (Supabase Storage) -> Safe Compressed Fallback
 export async function uploadProofImage(imageInput, { folder = "general", userId = "anon" } = {}) {
   if (!imageInput) return "";
   if (typeof imageInput === "string" && /^https?:\/\//i.test(imageInput)) {
@@ -149,7 +148,6 @@ export async function uploadProofImage(imageInput, { folder = "general", userId 
       return String(imageInput);
     }
 
-    // Layer 1: Try Cloudinary Primary
     if (isCloudinaryConfigured) {
       try {
         return await uploadToCloudinary(blob, mime);
@@ -158,14 +156,12 @@ export async function uploadProofImage(imageInput, { folder = "general", userId 
       }
     }
 
-    // Layer 2: Try Supabase Storage Backup
     try {
       return await uploadToSupabaseStorage(blob, mime, { folder, userId });
     } catch (err) {
       console.warn("Supabase Storage fallback to compressed DataURL:", err?.message || err);
     }
 
-    // Emergency Safety Fallback
     return typeof imageInput === "string" ? imageInput : "";
   } catch {
     return typeof imageInput === "string" ? imageInput : "";
@@ -685,4 +681,3 @@ export async function deleteMyWithdrawals(userId) {
     .eq("user_id", userId);
   if (error) throw error;
 }
-

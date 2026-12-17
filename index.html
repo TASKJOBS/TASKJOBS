@@ -7,6 +7,50 @@
   <meta name="description" content="TaskJobs — Microtask marketplace & Diamond Wallet." />
   <title>TaskJobs — Luxury Microtask Hub</title>
   <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Fix topbar overlap on mobile */
+    .topbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .topbar__left {
+      flex: 0 0 auto;
+    }
+    .topbar__actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      position: static !important;
+    }
+    .topbar .header-diamond-pill {
+      position: static !important;
+      transform: none !important;
+      margin: 0 !important;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .topbar .user-chip {
+      max-width: 150px;
+      overflow: hidden;
+      flex: 0 1 auto;
+      white-space: nowrap;
+    }
+    .topbar .user-chip__name {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
 </head>
 <body data-page="home">
 
@@ -175,8 +219,7 @@
             <span class="neon-tag">⚡ GOLDEN EDITION</span>
             <h1>TaskJobs</h1>
             <p class="hero-strip__tagline">your digital partner</p>
-            <p class="text-muted">Complete verified micro-tasks and earn instant diamonds(💎  = 1 pkr)
-            1USDT=250💎.</p>
+            <p class="text-muted">Complete verified micro-tasks and earn instant diamonds (💎 = 1 PKR) | 1 USDT = 250 💎.</p>
           </div>
 
           <div class="robot-wrap" aria-hidden="true">
@@ -339,7 +382,7 @@
       </section>
     </div>
 
-    <!-- VIEW 4: DIAMOND WALLET (COMBINED FROM wallet.html) -->
+    <!-- VIEW 4: DIAMOND WALLET -->
     <div id="view-wallet" class="page-view is-hidden">
       <div class="wallet-topbar">
         <button type="button" class="wallet-menu-btn" id="walletMenuBtn">☰ Menu</button>
@@ -428,7 +471,7 @@
 
         <div class="wallet-home-hint">
           <span>💡</span>
-          <p>Topup, Withdraw and History press <b>☰ Menu</b> </p>
+          <p>Topup, Withdraw and History press <b>☰ Menu</b></p>
         </div>
       </div>
 
@@ -436,7 +479,7 @@
         <button type="button" class="btn btn--ghost wallet-back-btn" data-target="walletHome">← Back to Wallet</button>
         <article class="card anim-slide-up">
           <h2>Request Diamond Topup</h2>
-          <p class="text-muted">Submit a topup request with account holder name, payment reference, and screenshot proof. Balance updates only after admin verification (2% fee applies).<br />Account Holder Name: <strong>SHARAFAT ALI</strong> | JazzCash: <code>03081072880</code> | EasyPaisa: <code>03424499573</code> |>USDT(BSC-BEP20) 0xc59ab6abf780953903b8723b915ebbeda5e0f6ea</code></p>
+          <p class="text-muted">Submit a topup request with account holder name, payment reference, and screenshot proof. Balance updates only after admin verification (2% fee applies).<br />Account Holder Name: <strong>SHARAFAT ALI</strong> | JazzCash: <code>03081072880</code> | EasyPaisa: <code>03424499573</code> | USDT (BSC-BEP20): <code>0xc59ab6abf780953903b8723b915ebbeda5e0f6ea</code></p>
           <form id="topupForm" class="stack-form" novalidate>
             <div class="form-group">
               <label for="topupAmountInput">Deposit Amount (Diamonds)</label>
@@ -520,7 +563,7 @@
             <div class="fee-item"><span class="pill">Task Cancellation Fee: 10%</span></div>
             <div class="fee-item"><span class="pill">Withdrawal Fee: 20%</span></div>
           </div>
-          <p class="text-muted" style="margin-top:10px">Topup pe 2% fee, Withdrawal  20% fee, Task cancel  10% fee. </p>
+          <p class="text-muted" style="margin-top:10px">Topup pe 2% fee, Withdrawal 20% fee, Task cancel 10% fee.</p>
         </section>
       </div>
 
@@ -652,7 +695,7 @@
           </a>
 
           <a
-            href=""
+            href="mailto:support@taskjobs.com?subject=TaskJobs%20Support"
             class="drawer-item"
             style="text-decoration:none;color:inherit;"
           >
