@@ -907,26 +907,56 @@ function renderMyTasksSection() {
       const status = String(t.status || "open");
       const canCancel = status === "open" || status === "active";
 
-      const subsHtml = taskSubs.length ? `<div style="margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px;display:grid;gap:8px;">
+      const subsHtml = taskSubs.length ? `<div style="margin-top:12px;border-top:1px solid rgba(250,204,21,0.22);padding-top:12px;display:grid;gap:12px;">
+        <div style="font-size:12px;font-weight:700;color:#facc15;letter-spacing:0.03em;">📥 Worker Submissions (${taskSubs.length})</div>
         ${taskSubs.map((s) => {
           const wid = String(s.worker_id || s.workerId || "");
           const workerLabel = s.workerName || s.worker_name || state.posterNames?.[wid] || "Worker";
           const workerMeta = [s.workerPhone || s.worker_phone, s.workerEmail || s.worker_email].filter(Boolean).join(" • ");
           const submittedDate = (s.created_at || s.createdAt) ? new Date(s.created_at || s.createdAt).toLocaleString() : "";
           const p1 = s.proof_1 || s.proof1 || "", p2 = s.proof_2 || s.proof2 || "";
-          return `<div style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #e2e8f0;font-size:13px;">
+          const subStatus = String(s.status || "pending").toLowerCase();
+          const badgeStyle = subStatus === "approved"
+            ? "background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid rgba(34,197,94,0.45);"
+            : (subStatus === "rejected" || subStatus === "disputed" || subStatus === "resolved_rejected")
+            ? "background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.45);"
+            : "background:rgba(250,204,21,0.16);color:#facc15;border:1px solid rgba(250,204,21,0.45);";
+
+          return `<div style="background:linear-gradient(180deg,rgba(15,23,42,0.92),rgba(9,13,22,0.98));color:#f8fafc;padding:14px;border-radius:12px;border:1px solid rgba(250,204,21,0.28);display:grid;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.35);">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-              <div><strong>Worker:</strong> ${escapeHtml(workerLabel)}<div class="text-muted" style="font-size:12px;">ID: <code>${escapeHtml(wid || "—")}</code>${workerMeta ? `<br/>Contact: ${escapeHtml(workerMeta)}` : ""}${submittedDate ? `<br/>Submitted: ${escapeHtml(submittedDate)}` : ""}</div></div>
-              <span class="pill">${escapeHtml(s.status || "pending")}</span>
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                <span style="width:34px;height:34px;flex:0 0 auto;border-radius:999px;background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);display:inline-flex;align-items:center;justify-content:center;font-size:15px;">👤</span>
+                <div style="min-width:0;">
+                  <div style="font-size:14px;font-weight:700;color:#facc15;word-break:break-word;">${escapeHtml(workerLabel)}</div>
+                  <div style="font-size:11px;color:#94a3b8;line-height:1.45;">
+                    UID: <code style="color:#cbd5e1;">${escapeHtml(wid ? wid.slice(0, 12) + "…" : "—")}</code>
+                    ${workerMeta ? `<br/>Contact: ${escapeHtml(workerMeta)}` : ""}
+                    ${submittedDate ? `<br/>🕒 ${escapeHtml(submittedDate)}` : ""}
+                  </div>
+                </div>
+              </div>
+              <span class="pill" style="${badgeStyle}text-transform:uppercase;font-size:10px;font-weight:700;">${escapeHtml(subStatus)}</span>
             </div>
-            <div style="margin:6px 0;"><strong>Note:</strong> ${linkifyText(s.worker_note || s.workerNote || "—", { lightBg: true })}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;">
-              ${p1 ? `<img src="${escapeHtml(p1)}" alt="Proof 1" loading="lazy" class="js-sub-proof-zoom" data-zoom-title="Screenshot 1 — ${escapeHtml(workerLabel)}" style="width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;cursor:zoom-in;" />` : ""}
-              ${p2 ? `<img src="${escapeHtml(p2)}" alt="Proof 2" loading="lazy" class="js-sub-proof-zoom" data-zoom-title="Screenshot 2 — ${escapeHtml(workerLabel)}" style="width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;cursor:zoom-in;" />` : ""}
+
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px;font-size:13px;line-height:1.5;color:#e2e8f0;">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#94a3b8;margin-bottom:4px;">💬 Worker Note / Proof Details</div>
+              <div>${linkifyText(s.worker_note || s.workerNote || "No note provided.", { lightBg: false, preserveNewlines: true })}</div>
             </div>
-            ${s.status === "pending" ? `<div style="display:flex;gap:8px;margin-top:6px;">
-              <button type="button" class="btn btn--success btn--xs anim-pop js-approve-sub" data-sub-id="${escapeHtml(s.id)}" data-task-id="${escapeHtml(t.id)}">Approve</button>
-              <button type="button" class="btn btn--danger btn--xs anim-pop js-reject-sub" data-sub-id="${escapeHtml(s.id)}" data-task-id="${escapeHtml(t.id)}">Reject</button>
+
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+              ${p1 ? `<div style="background:rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:6px;display:grid;gap:4px;">
+                <img src="${escapeHtml(p1)}" alt="Proof 1" loading="lazy" class="js-sub-proof-zoom" data-zoom-title="Screenshot 1 — ${escapeHtml(workerLabel)}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;cursor:zoom-in;" />
+                <span style="font-size:11px;color:#94a3b8;text-align:center;">🔍 Screenshot 1</span>
+              </div>` : ""}
+              ${p2 ? `<div style="background:rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:6px;display:grid;gap:4px;">
+                <img src="${escapeHtml(p2)}" alt="Proof 2" loading="lazy" class="js-sub-proof-zoom" data-zoom-title="Screenshot 2 — ${escapeHtml(workerLabel)}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;cursor:zoom-in;" />
+                <span style="font-size:11px;color:#94a3b8;text-align:center;">🔍 Screenshot 2</span>
+              </div>` : ""}
+            </div>
+
+            ${subStatus === "pending" ? `<div style="display:flex;gap:10px;padding-top:2px;">
+              <button type="button" class="btn btn--success btn--sm anim-pop js-approve-sub" data-sub-id="${escapeHtml(s.id)}" data-task-id="${escapeHtml(t.id)}" style="flex:1;">✓ Approve &amp; Pay</button>
+              <button type="button" class="btn btn--danger btn--sm anim-pop js-reject-sub" data-sub-id="${escapeHtml(s.id)}" data-task-id="${escapeHtml(t.id)}" style="flex:1;">✕ Reject</button>
             </div>` : ""}
           </div>`;
         }).join("")}</div>` : "";
@@ -1022,7 +1052,7 @@ function renderMyTasksSection() {
       const status = String(s.status || "pending");
       return `<article class="list-item-card anim-slide-up">
         <div class="task-card__top"><strong>Task: <code>${escapeHtml(String(s.task_id || s.taskId || "").slice(0, 8))}…</code></strong><span class="pill">${escapeHtml(status)}</span></div>
-        <p class="text-muted" style="margin:6px 0 0;">${linkifyText(s.worker_note || s.workerNote || "—")}</p>
+        <p class="text-muted" style="margin:6px 0 0;">${linkifyText(s.worker_note || s.workerNote || "—", { preserveNewlines: true })}</p>
         ${s.rejection_reason ? `<p class="text-muted" style="margin:4px 0 0;">Reason: ${escapeHtml(s.rejection_reason)}</p>` : ""}
         ${status === "rejected" ? `<div style="margin-top:8px;"><button type="button" class="btn btn--secondary btn--xs anim-pop js-dispute-sub" data-sub-id="${escapeHtml(s.id)}">Review / Resubmit / Dispute</button></div>` : ""}
       </article>`;
@@ -1036,7 +1066,6 @@ function renderMyTasksSection() {
     });
   }
 }
-
 function renderUI() {
   const signedIn = Boolean(state.user), p = state.profile || {};
   const available = Number(p.diamonds ?? 0), held = Number(p.held_diamonds ?? 0);
@@ -1111,8 +1140,17 @@ function renderTasks() {
       const task = state.tasks.find((item) => String(item.id) === String(btn.getAttribute("data-id")));
       if (!task) return;
       state.selectedTask = task;
-      const creatorId = task.creator_id || task.posterId || "";
-      const posterName = state.posterNames?.[String(creatorId)] || task.poster_name || task.creator_name || "Poster";
+      const creatorId =
+  task.creator_id || task.posterId || task.poster_id || task.userId || "";
+const posterName =
+  state.posterNames?.[String(creatorId)] ||
+  task.posterName ||
+  task.poster_name ||
+  task.creator_name ||
+  task.createdByName ||
+  (task.poster_email ? String(task.poster_email).split("@")[0] : "") ||
+  (creatorId ? `Member ${String(creatorId).slice(0, 6)}` : "TaskJobs Team");
+
 
       if ($("detailTaskTitle")) $("detailTaskTitle").textContent = task.title || "Task";
       if ($("detailTaskReward")) $("detailTaskReward").textContent = `${Number(task.reward_diamonds ?? task.reward ?? 0)} ♦ / worker`;
