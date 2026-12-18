@@ -1114,3 +1114,235 @@ input[type="file"]::-webkit-file-upload-button {
   .brand__tagline { display: none; }
 }
 
+/* ===== Mini Doraemon Companion ===== */
+/* ===== Doraemon Turn -> Walk -> Straighten + Talk ===== */
+.dora-companion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 66px;
+  height: 72px;
+  z-index: 9990;
+  pointer-events: auto;
+  transform: translate3d(calc(100vw - 92px), 120px, 0);
+  transition: transform 1.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+  filter: drop-shadow(0 6px 14px rgba(255, 196, 0, 0.35));
+}
+
+.dora-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.dora-sprite {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  transition: transform 0.28s ease;
+}
+
+.dora-head-group {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 0.28s ease;
+}
+
+/* Turn face to target side before walking */
+.dora-companion.is-facing-left .dora-sprite svg {
+  transform: scaleX(-1);
+}
+
+.dora-companion.is-turning .dora-head-group {
+  transform: rotate(-8deg);
+}
+
+.dora-companion.is-facing-left.is-turning .dora-head-group {
+  transform: rotate(8deg);
+}
+
+/* Straighten up after arriving */
+.dora-companion:not(.is-walking):not(.is-turning) .dora-sprite svg {
+  transform: scaleX(1);
+}
+
+.dora-companion:not(.is-walking):not(.is-turning) .dora-head-group {
+  transform: rotate(0deg);
+}
+
+/* Walking body + limbs */
+.dora-companion.is-walking .dora-sprite {
+  animation: dora-walk-bob 0.56s ease-in-out infinite;
+}
+
+.dora-companion.is-walking .dora-foot-l {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: dora-stride-l 0.56s ease-in-out infinite;
+}
+
+.dora-companion.is-walking .dora-foot-r {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: dora-stride-r 0.56s ease-in-out infinite;
+}
+
+.dora-companion.is-walking .dora-arm-l {
+  transform-box: fill-box;
+  transform-origin: right top;
+  animation: dora-swing-l 0.56s ease-in-out infinite;
+}
+
+.dora-companion.is-walking .dora-arm-r {
+  transform-box: fill-box;
+  transform-origin: left top;
+  animation: dora-swing-r 0.56s ease-in-out infinite;
+}
+
+@keyframes dora-walk-bob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25%      { transform: translateY(-4px) rotate(-1.8deg); }
+  50%      { transform: translateY(0px) rotate(0deg); }
+  75%      { transform: translateY(-4px) rotate(1.8deg); }
+}
+
+@keyframes dora-stride-l {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  25%      { transform: translate(-7px, -3px) rotate(-16deg); }
+  75%      { transform: translate(7px, -1px) rotate(14deg); }
+}
+
+@keyframes dora-stride-r {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  25%      { transform: translate(7px, -1px) rotate(14deg); }
+  75%      { transform: translate(-7px, -3px) rotate(-16deg); }
+}
+
+@keyframes dora-swing-l {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(14deg); }
+  75%      { transform: rotate(-14deg); }
+}
+
+@keyframes dora-swing-r {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-14deg); }
+  75%      { transform: rotate(14deg); }
+}
+
+/* Eyes blink & look */
+.dora-eye-l,
+.dora-eye-r {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dora-blink 3.8s ease-in-out infinite;
+}
+
+.dora-eye-r {
+  animation-delay: 0.08s;
+}
+
+.dora-pupil-l,
+.dora-pupil-r {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dora-look 5.2s ease-in-out infinite;
+}
+
+@keyframes dora-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 97%      { transform: scaleY(0.08); }
+}
+
+@keyframes dora-look {
+  0%, 35%, 100% { transform: translate(0px, 0px); }
+  48%, 62%      { transform: translate(2.2px, -0.8px); }
+  74%, 86%      { transform: translate(-2.2px, 0.8px); }
+}
+
+/* Mouth talking */
+.dora-companion.is-talking .dora-mouth {
+  opacity: 0;
+}
+
+.dora-companion.is-talking .dora-mouth-open {
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: dora-talk 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes dora-talk {
+  from { transform: scaleY(0.45); }
+  to   { transform: scaleY(1.15); }
+}
+
+/* Dark-gold bubble (no white background, clean single/compact lines) */
+.dora-bubble {
+  position: fixed; /* JS ke saath clamp karne ke liye ya absolute ke bajaye clean placement */
+  top: -46px;
+  left: 50%;
+  width: max-content;
+  max-width: min(230px, 72vw);
+  transform: translateX(-50%) scale(0.85);
+  background: rgba(16, 15, 12, 0.94);
+  color: #ffd54f;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  padding: 5px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 213, 79, 0.75);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 196, 0, 0.22);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9995;
+  white-space: normal;
+  word-break: keep-all;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dora-companion.show-bubble .dora-bubble {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  animation: dora-bubble-pop 0.3s ease-out;
+}
+
+
+@keyframes dora-bubble-pop {
+  0%   { transform: translateX(-50%) scale(0.75) translateY(4px); }
+  65%  { transform: translateX(-50%) scale(1.06) translateY(-2px); }
+  100% { transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+/* Gold tap ripple */
+.dora-tap-ripple {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid #ffd54f;
+  background: radial-gradient(circle, rgba(255, 213, 79, 0.45), transparent 70%);
+  transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none;
+  z-index: 9989;
+  animation: dora-ripple 0.65s ease-out forwards;
+}
+
+@keyframes dora-ripple {
+  to {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0;
+  }
+}

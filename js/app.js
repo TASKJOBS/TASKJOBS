@@ -1609,4 +1609,165 @@ async function init() {
   });
 }
 
+/* ===== Interactive Mini Doraemon Companion ===== */
+/* ===== Interactive Mini Doraemon Companion ===== */
+/* ===== Interactive Mini Doraemon Companion ===== */
+function initMiniDoraemon() {
+  const dora = document.getElementById("doraCompanion");
+  const bubble = document.getElementById("doraBubble");
+  const hitBtn = document.getElementById("doraHitBtn");
+  if (!dora || !bubble) return;
+
+  let currentX = window.innerWidth - 92;
+  let currentY = 120;
+  let turnTimer = null;
+  let walkTimer = null;
+  let talkTimer = null;
+  let bubbleTimer = null;
+  let lastGreetingIndex = -1;
+  let lastWalkIndex = -1;
+
+  const walkPhrases = [
+    "Chalo!",
+    "Aaya, boss!",
+    "Yahan hoon!",
+    "Let's go!"
+  ];
+
+  const greetingLines = [
+    "Boss kia haal h, bohat piayry lag rahy ho",
+    "Aaj kon sa task crack karna hai, boss?",
+    "Diamonds ready hain, bas kaam shuru karein!",
+    "Escrow safe hai, tension bilkul nahi!",
+    "Ek aur micro-task ho jaye to maza aa jaye!",
+    "Wallet check kiya? Golden shine aa rahi hai!",
+    "Proof screenshots bilkul clear rakhna boss!",
+    "Aapki speed dekh kar main bhi fan ho gaya!",
+    "Koi dispute aaye to main hoon na, boss!",
+    "Golden Edition ka asli hero aap hi hain!"
+  ];
+
+  function pickNoRepeat(list, prevIdxSetter) {
+    if (!list.length) return "";
+    if (list.length === 1) return list[0];
+    let idx = Math.floor(Math.random() * list.length);
+    const prev = prevIdxSetter();
+    if (idx === prev) idx = (idx + 1) % list.length;
+    prevIdxSetter(idx);
+    return list[idx];
+  }
+
+  function spawnRipple(x, y) {
+    const ripple = document.createElement("span");
+    ripple.className = "dora-tap-ripple";
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 680);
+  }
+
+  function sayLine(text, ms = 2400) {
+    bubble.textContent = text;
+    dora.classList.add("show-bubble", "is-talking");
+
+    // Edge-safe bubble positioning so it never clips or stacks behind Doraemon
+    const nearRight = currentX > window.innerWidth - 165;
+    const nearLeft = currentX < 90;
+    const nearTop = currentY < 110;
+
+    if (nearRight) {
+      bubble.style.left = "auto";
+      bubble.style.right = "0px";
+      bubble.style.transform = "scale(1)";
+    } else if (nearLeft) {
+      bubble.style.left = "0px";
+      bubble.style.right = "auto";
+      bubble.style.transform = "scale(1)";
+    } else {
+      bubble.style.left = "50%";
+      bubble.style.right = "auto";
+      bubble.style.transform = "translateX(-50%) scale(1)";
+    }
+
+    bubble.style.top = nearTop ? "82px" : "-48px";
+
+    clearTimeout(talkTimer);
+    clearTimeout(bubbleTimer);
+    talkTimer = setTimeout(() => dora.classList.remove("is-talking"), Math.min(ms, 1800));
+    bubbleTimer = setTimeout(() => dora.classList.remove("show-bubble"), ms);
+  }
+
+  function straightenDora() {
+    dora.classList.remove("is-walking", "is-turning", "is-facing-left");
+  }
+
+  function moveDoraTo(clientX, clientY) {
+    const targetX = Math.max(8, Math.min(window.innerWidth - 74, clientX - 33));
+    const targetY = Math.max(64, Math.min(window.innerHeight - 135, clientY - 40));
+
+    const distance = Math.hypot(targetX - currentX, targetY - currentY);
+    const durationMs = Math.max(750, Math.min(2600, Math.round((distance / 175) * 1000)));
+
+    clearTimeout(turnTimer);
+    clearTimeout(walkTimer);
+
+    // Step 1: Turn face toward target side first
+    dora.classList.remove("is-walking");
+    dora.classList.add("is-turning");
+    if (targetX < currentX - 4) {
+      dora.classList.add("is-facing-left");
+    } else if (targetX > currentX + 4) {
+      dora.classList.remove("is-facing-left");
+    }
+
+    const walkLine = pickNoRepeat(walkPhrases, (v) =>
+      v === undefined ? lastWalkIndex : (lastWalkIndex = v)
+    );
+
+    spawnRipple(clientX, clientY);
+    sayLine(walkLine, Math.max(1500, durationMs + 500));
+
+    // Step 2: Walk to target after brief face-turn
+    turnTimer = setTimeout(() => {
+      currentX = targetX;
+      currentY = targetY;
+
+      dora.style.transition = `transform ${durationMs}ms cubic-bezier(0.25, 0.8, 0.25, 1)`;
+      dora.classList.add("is-walking");
+
+      requestAnimationFrame(() => {
+        dora.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      });
+
+      // Step 3: Straighten up once arrived
+      walkTimer = setTimeout(() => {
+        straightenDora();
+      }, durationMs + 80);
+    }, 220);
+  }
+
+  if (hitBtn) {
+    hitBtn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      const line = pickNoRepeat(greetingLines, (v) =>
+        v === undefined ? lastGreetingIndex : (lastGreetingIndex = v)
+      );
+      spawnRipple(e.clientX, e.clientY);
+      sayLine(line, 3000);
+    });
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("#doraCompanion, input, textarea, select")) return;
+    moveDoraTo(e.clientX, e.clientY);
+  }, { passive: true });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initMiniDoraemon, { once: true });
+} else {
+  initMiniDoraemon();
+}
+
+
 init();
